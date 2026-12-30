@@ -1,0 +1,120 @@
+dialog {
+  color: inherit;
+  border: 0;
+  border-radius: 32px;
+  box-shadow:
+    0 5px #eedcc1,
+    0 18px 70px #42423d45;
+  width: min(90vw, 420px);
+  padding: 24px 30px;
+  background: #fffdf6;
+  max-height: 88dvh;
+  font-size: 1rem;
+  font-weight: 650;
+}
+dialog::backdrop {
+  background: #34506056;
+  backdrop-filter: blur(5px);
+}
+dialog img {
+  display: block;
+  margin: auto;
+}
+h2 {
+  text-align: center;
+  margin: 5px 0 14px;
+  font-weight: 1000;
+}
+p {
+  margin: 12px 0;
+}
+b,
+label {
+  font-weight: 900;
+}
+label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  background: #fff0bf;
+  border-radius: 16px;
+  padding: 10px;
+  cursor: pointer;
+}
+input {
+  width: 20px;
+  height: 20px;
+  accent-color: #a5633a;
+}
+.close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: #f8ead9;
+  border-radius: 100%;
+  width: 42px;
+  height: 42px;
+  font-size: 30px;
+  font-weight: 900;
+}
+small {
+  display: block;
+  margin-top: 18px;
+  color: #805c48;
+  font-size: 0.84rem;
+}
+a {
+  color: inherit;
+}
+.settings {
+  display: grid;
+  gap: 7px;
+}
+.settings label {
+  padding: 8px 12px;
+}
+.volume input {
+  flex: 1;
+  min-width: 46px;
+  cursor: pointer;
+}
+.volume output {
+  font-weight: 800;
+  text-align: right;
+  min-width: 44px;
+}
+dialog {
+  width: min(92vw, 460px);
+  padding: 18px 27px;
+}
+dialog img {
+  width: 62px;
+  height: 62px;
+}
+dialog p {
+  line-height: 1.4;
+}
+.shortcuts {
+  font-size: 0.92rem;
+  color: #885b42;
+}
+@media (max-width: 550px) {
+  .shortcuts {
+    display: none;
+  }
+  dialog {
+    padding: 18px 20px;
+  }
+}
+@media (max-width: 600px) {
+  #bubble {
+    max-width: 47vw;
+  }
+  #notice {
+    width: max-content;
+    max-width: 90vw;
+    font-size: 0.9rem;
+    bottom: auto;
+    top: 13%;
+  }
+}
