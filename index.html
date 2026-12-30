@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b5e6ff">
+<title>Usagi Studio • Chơi cùng Usagi</title>
+<meta name="description" content="Chạm và kéo má Usagi, thử năm dáng đáng yêu, mặc đồ thỏ vàng và lưu một tấm ảnh kỷ niệm.">
+<link rel="icon" href="rabbit.svg" type="image/svg+xml">
+<link rel="preload" as="fetch" href="usagi.glb" crossorigin>
+<link rel="preload" as="font" href="nunito.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="world" aria-label="Chơi cùng Usagi">
+  <canvas id="stage" tabindex="0" aria-label="Usagi 3D. Kéo má để véo, vuốt ngang để xoay. Dùng phím mũi tên để xoay, phím cách để véo má."></canvas>
+  <div id="loading" role="status"><img src="rabbit.svg" alt=""><span>Usagi đang tới…</span></div>
+  <header>
+    <h1 aria-label="Usagi Studio">
+      <svg class="logo" viewBox="0 0 225 94" aria-hidden="true">
+        <defs>
+          <g id="letters" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M30 40 Q25 70 43 69 Q62 69 61 36 M94 45 C86 39 68 43 77 52 C81 55 99 55 93 65 Q86 74 73 67 M131 44 C118 35 106 46 107 57 C108 73 126 70 131 56 M132 43 Q129 61 134 66 M171 46 C162 38 148 41 148 55 C148 67 162 71 171 55 M172 44 C173 63 177 85 154 79 M189 40 L191 62 M187 25 l0.6 0"/>
+          </g>
+          <path id="logoStar" d="M205 22 Q208 15 212 23 L214 27 L220 29 Q226 31 221 35 L216 39 L216 45 Q216 51 210 47 L205 44 L199 46 Q193 48 195 41 L196 36 L193 31 Q190 26 197 26 L202 26Z"/>
+          <path id="logoEars" d="M31 39 C10 9 25 -1 37 32 C37 0 54 0 44 37Z"/>
+        </defs>
+        <g transform="rotate(-4 110 45)">
+          <g stroke="white" stroke-linejoin="round"><use href="#letters" stroke-width="24"/><use href="#logoStar" stroke-width="10"/><use href="#logoEars" stroke-width="12"/></g>
+          <use href="#logoEars" fill="#fff0bc" stroke="#663d30" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M28 21L33 33M43 19L41 32" stroke="#ffa5a3" stroke-width="3.3" stroke-linecap="round"/>
+          <use href="#letters" stroke="#643c2d" stroke-width="10.6"/>
+          <use href="#logoStar" fill="#ffda59" stroke="#8e502d" stroke-width="3.4"/>
+        </g>
+      </svg>
+    </h1>
+    <nav aria-label="Tiện ích">
+      <button id="audio" class="round" title="Bật âm thanh" aria-label="Bật âm thanh" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M4 8.5h3l4.7-4c.8-.7 1.6-.3 1.6.8v13.5c0 1-.8 1.4-1.6.7L7 15.6H4q-1.7 0-1.7-1.6v-4Q2.3 8.5 4 8.5Z"/><path id="muted" d="m17 10 4.7 4.7m0-4.7L17 14.7"/><path id="waves" d="M16.8 8.6a5.2 5.2 0 0 1 0 6.8m2.8-10a9.5 9.5 0 0 1 0 13.2"/></svg>
+      </button>
+      <button id="photo" class="round" title="Chụp ảnh" aria-label="Chụp ảnh">
+        <svg viewBox="0 0 24 24"><path d="M5.6 6.8H7L8.7 4h6.6L17 6.8h1.5c2.4 0 3.5 1.4 3.5 3.7v6.1c0 2.5-1.5 3.8-3.8 3.8H5.8C3.3 20.4 2 19 2 16.6v-6.1q0-3.7 3.6-3.7Z"/><circle cx="12" cy="13.3" r="3.6"/><path d="M18.6 10h.05" stroke-width="2.4"/></svg>
+      </button>
+      <button id="help" class="round" title="Cách chơi" aria-label="Cách chơi">
+        <svg viewBox="0 0 24 24"><path d="M7.5 8.2C7.6 2 17.2 2 17 8c-.2 3.8-5 3.9-5 7" stroke-width="2.8"/><path d="M12 19.7v.05" stroke-width="3.6"/></svg>
+      </button>
+    </nav>
+  </header>
+  <div id="bubble" aria-hidden="true"><span>Véo má tớ!</span><svg viewBox="0 0 24 24"><path fill="#ff818d" d="M12 21C0 14-2 6 4 3Q9 1 12 7Q16 0 21 4C27 9 18 18 12 21Z"/></svg></div>
+  <div id="cue"><svg viewBox="0 0 32 20"><path d="M21 3C32 4.4 36 14 16 14S0 4.4 11 3M18 10.5 13.6 14l4.4 3.7"/></svg><span>Kéo để xoay</span></div>
+  <section id="dock" aria-label="Tạo dáng và trang phục">
+    <div id="poses" role="group" aria-label="Chọn dáng"></div>
+    <div class="rule"></div>
+    <button id="suit" aria-pressed="false"><svg viewBox="0 0 76 76" aria-hidden="true">
+      <g stroke="#644032" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#ffdc72" d="M25 42C17 47 9 53 10 57L17 64L24 59L24 68Q39 72 53 68L53 59L60 64L67 56Q63 49 51 42Z"/>
+        <path fill="#ffec96" d="M24 49C8 41 12 20 29 18C21 -3 35 -3 36 17H41C42 -4 56 -2 48 18C68 22 69 43 53 49Q39 54 24 49Z"/>
+        <path fill="#fffcf3" d="M21 36C21 20 55 21 56 36C57 50 21 51 21 36Z"/>
+        <circle cx="38.4" cy="56.5" r="1.45" fill="#fff"/><circle cx="38.4" cy="63.6" r="1.45" fill="#fff"/>
+      </g></svg><span>Mặc đồ</span>
+    </button>
+  </section>
+  <div id="notice" role="status" aria-live="polite"></div>
+</main>
+<dialog id="guide">
+  <form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
+  <img src="rabbit.svg" width="78" height="78" alt="">
+  <h2>Chơi cùng Usagi</h2>
+  <p><b>Véo má</b> bằng cách giữ một bên má hồng, kéo nhẹ rồi thả ra.</p>
+  <p><b>Xoay Usagi</b> bằng cách vuốt ngang. Chạm hai lần vào khoảng trống để quay về chính diện.</p>
+  <p><b>Chọn dáng hoặc đổi đồ</b> ở thanh bên dưới. Bấm máy ảnh để lưu ảnh Usagi.</p>
+  <label><input id="reduce" type="checkbox"> Giảm chuyển động</label>
+  <small>Chỉnh dáng, khuôn mặt và trang phục từ mô hình <a href="https://sketchfab.com/3d-models/usagi-edeb7465e9894aa7b0d205216ffde45d" target="_blank" rel="noopener">Usagi của leehwaishing</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
