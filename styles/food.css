@@ -1,0 +1,350 @@
+/* Menu chính và khay món dùng cùng một vị trí để camera tự chừa chỗ. */
+#dock #feed {
+  touch-action: none;
+  background: #bff1db;
+  color: #285e50;
+  box-shadow: inset 0 -5px #87d7bf;
+  width: calc(var(--size) * 2.19);
+  flex-direction: row;
+  gap: calc(var(--size) * 0.075);
+  font-size: clamp(15px, calc(var(--size) * 0.245), 23px);
+  margin-left: calc(var(--size) * 0.13);
+}
+#feed .bowl {
+  width: 33%;
+  height: 76%;
+}
+#feed svg,
+#feed span {
+  pointer-events: none;
+}
+#dock.playing #feed,
+#dock.feeding :is(#playground, #suit, .rule),
+.dining :is(#cue, #bubble) {
+  display: none;
+}
+#dock.feeding {
+  --tile: clamp(65px, min(7.65vw, 10.9dvh), 105px);
+  align-items: stretch;
+  padding: calc(var(--size) * 0.12);
+  gap: calc(var(--size) * 0.11);
+  border-radius: calc(var(--size) * 0.38);
+}
+#dock.feeding #feed {
+  width: max(40px, calc(var(--size) * 0.59));
+  height: auto;
+  margin: 0;
+}
+#dock.feeding #feed :is(.bowl, span) {
+  display: none;
+}
+#dock.feeding #feed .arrow {
+  rotate: 180deg;
+  width: 44%;
+  margin: 0;
+}
+#feed-panel {
+  display: grid;
+  gap: 8px;
+  animation: unfold 0.22s ease-out both;
+}
+#courses,
+#foods {
+  display: grid;
+  gap: 5px;
+}
+#courses {
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  background: #f7f1e6;
+  border-radius: 20px;
+}
+#dock #courses button {
+  height: clamp(30px, 4dvh, 38px);
+  width: auto;
+  font-size: clamp(13px, 1.88dvh, 17px);
+  padding: 0 5px;
+  border-radius: 18px;
+  color: #886957;
+}
+#dock #courses [aria-pressed="true"] {
+  color: #633a20;
+  box-shadow:
+    inset 0 -3px #ffc656,
+    0 2px 4px #77432012;
+  background: #ffe58b;
+}
+#foods {
+  grid-template-columns: repeat(6, var(--tile));
+}
+#dock #foods button {
+  touch-action: none;
+  position: relative;
+  width: var(--tile);
+  height: calc(var(--tile) * 1.07);
+  border-radius: calc(var(--tile) * 0.23);
+  gap: 2px;
+  font-size: clamp(11px, calc(var(--tile) * 0.168), 16px);
+  background: #fff6de;
+  box-shadow: inset 0 -3px #f5e5c6;
+  cursor: grab;
+  -webkit-touch-callout: none;
+}
+#dock #foods[data-group="1"] button {
+  background: #f0f9df;
+  box-shadow: inset 0 -3px #d8ecc4;
+}
+#dock #foods[data-group="2"] button {
+  background: #fff0f2;
+  box-shadow: inset 0 -3px #f8d9de;
+}
+#dock #foods img {
+  display: block;
+  width: 85%;
+  height: 72%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 #8543271f);
+  transition: transform 0.19s cubic-bezier(0.17, 0.85, 0.3, 1.35);
+}
+#dock #foods .held img {
+  opacity: 0.27;
+}
+#dock #foods [aria-disabled="true"] {
+  cursor: default;
+}
+#dock #foods [aria-pressed="true"] {
+  outline: 3px solid #fbab44;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  #dock #feed:hover {
+    background: #a4e8cc;
+  }
+  #foods button:not([aria-disabled="true"]):hover img {
+    transform: translateY(-5px) rotate(-6deg) scale(1.13);
+  }
+  #dock #courses [aria-pressed="false"]:hover {
+    background: #fffdf9;
+  }
+}
+.dining #stage {
+  cursor: default;
+  pointer-events: none;
+}
+#meal-hint:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  position: absolute;
+  left: 50%;
+  top: calc(var(--floor) + (var(--dock-top) - var(--floor)) * 0.54);
+  transform: translate(-50%, -50%);
+  padding: 0.24em 0.88em;
+  font-size: clamp(14px, 2.05dvh, 19px);
+  font-weight: 900;
+  color: #556a39;
+  white-space: nowrap;
+  pointer-events: none;
+  border-radius: 2em;
+  background: #ffffedda;
+  box-shadow: 0 3px 0 #6691472b;
+}
+#meal-hint svg {
+  width: 1.45em;
+}
+#meal-hint:not([data-phase="pick"]) svg {
+  display: none;
+}
+#meal-hint[data-phase="near"] {
+  background: #ffea92;
+  color: #804628;
+}
+#meal-hint[data-phase="chew"] {
+  color: #a9473c;
+  background: #fff3e9;
+}
+#morsel:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  width: clamp(60px, calc(var(--u) * 0.46), 146px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 5px 0 #66391725) drop-shadow(0 6px 7px #613d3036);
+}
+#morsel img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#morsel.near img {
+  filter: drop-shadow(0 0 5px #fff8c3) drop-shadow(0 0 3px white);
+}
+#tasty:not([hidden]) {
+  position: absolute;
+  left: min(calc(50% + var(--u) * 0.57), 100% - 7em);
+  top: calc(var(--floor) - var(--u) * 1.85);
+  transform: rotate(8deg);
+  animation: pop-tasty 0.25s ease-out both;
+  padding: 0.53em 0.85em;
+  border-radius: 2em;
+  background: #fffdf4;
+  color: #7e432e;
+  font-weight: 1000;
+  font-size: clamp(14px, 2.45dvh, 25px);
+  filter: drop-shadow(0 4px 0 #97625324);
+  pointer-events: none;
+}
+#tasty:before {
+  content: "";
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  top: 84%;
+  left: 12%;
+  background: #fffdf4;
+  clip-path: polygon(25% 0, 100% 0, 0 100%);
+}
+@keyframes pop-tasty {
+  from {
+    scale: 0.5;
+    opacity: 0.15;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (min-width: 651px) and (max-width: 820px) {
+  #dock:not(.feeding, .playing) {
+    --size: min(12vw, 10.6dvh);
+  }
+}
+@media (max-width: 650px) {
+  #dock:not(.playing, .feeding) {
+    gap: 6px;
+  }
+  #dock:not(.playing, .feeding) .rule,
+  #dock:not(.playing, .feeding) .arrow {
+    display: none;
+  }
+  #dock:not(.playing, .feeding) :is(#playground, #feed, #suit) {
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    font-size: clamp(12px, 3.6vw, 16px);
+    height: clamp(67px, 10.2dvh, 90px);
+    width: min(28.6vw, 112px);
+  }
+  #dock:not(.playing, .feeding) :is(#playground, #feed, #suit) svg:not(.arrow) {
+    height: 69%;
+    width: 72%;
+    margin: 0;
+  }
+  #dock.feeding {
+    --tile: min(13.7vw, 9dvh, calc((100vw - 82px) / 6));
+    gap: 5px;
+    padding: 6px;
+    border-radius: 22px;
+  }
+  #dock.feeding #feed {
+    width: 34px;
+    border-radius: 15px;
+  }
+  #foods,
+  #courses {
+    gap: 3px;
+  }
+  #feed-panel {
+    gap: 5px;
+  }
+  #dock #courses button {
+    font-size: clamp(11px, 3.3vw, 14px);
+    height: 32px;
+  }
+  #dock #foods button {
+    height: calc(var(--tile) * 1.28);
+    font-size: clamp(9.5px, 2.62vw, 12.8px);
+    letter-spacing: -0.03em;
+    gap: 0;
+  }
+  #dock #foods img {
+    width: 96%;
+    height: 76%;
+  }
+  #tasty:not([hidden]) {
+    top: calc(var(--floor) - var(--u) * 2.04);
+    font-size: clamp(12px, 3.5vw, 17px);
+  }
+}
+@media (max-width: 420px) and (orientation: portrait) {
+  #dock.feeding {
+    --tile: calc((100vw - 82px) / 6);
+  }
+  #dock #foods button {
+    font-size: clamp(9px, 2.45vw, 11px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #dock.feeding {
+    --tile: min(10.2vw, 13.7dvh);
+    padding: 4px 6px;
+  }
+  #feed-panel {
+    gap: 3px;
+  }
+  #dock #foods button {
+    font-size: clamp(9px, 2.55dvh, 12px);
+    height: calc(var(--tile) * 1.12);
+  }
+  #dock #courses button {
+    height: 24px;
+    font-size: 12px;
+  }
+  #meal-hint:not([hidden]) {
+    left: 4%;
+    top: 52%;
+    font-size: 12px;
+    transform: none;
+    max-width: 24vw;
+    text-align: center;
+    white-space: normal;
+  }
+  #meal-hint svg {
+    display: none;
+  }
+  #tasty:not([hidden]) {
+    left: calc(50% + var(--u) * 0.78);
+    top: 30%;
+  }
+}
+@media (max-height: 375px) and (orientation: landscape) {
+  #dock.feeding {
+    --tile: min(10vw, 46px);
+  }
+}
+#dock #foods button span {
+  white-space: nowrap;
+}
+@media (max-width: 480px), (max-height: 440px) {
+  #dock #foods button[data-food="ice"] span {
+    transform: scaleX(0.84);
+  }
+}
+@media (max-width: 350px) {
+  #dock #foods button span {
+    transform: scaleX(0.91);
+  }
+  #dock #foods button[data-food="ice"] span {
+    transform: scaleX(0.76);
+  }
+}
+.restrained #tasty,
+.restrained #feed-panel,
+.restrained #foods img {
+  animation: none;
+  transition: none;
+}

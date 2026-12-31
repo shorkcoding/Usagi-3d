@@ -1,3 +1,4 @@
+import { collection } from "./wardrobe/collection.js";
 import * as T from "../../vendor/three.js";
 import { group, oval, paint } from "../scene/art.js";
 const sat = (x) => Math.max(0, Math.min(1, x)),
@@ -28,8 +29,9 @@ export function fitSuit(geo) {
   geo.setAttribute("jacketNormal", jacket.attributes.normal.clone());
   jacket.dispose();
 }
-export function attachOutfit(body, surface) {
+export function attachOutfit(body, surface, arms, ears) {
   const extras = group(body);
+  extras.name = "Look-gold";
   const toast = paint("#44261d", "#632d28"),
     pearl = paint("#fffdf3", "#e3cfb0");
   for (let y of [0.035, -0.125]) {
@@ -38,5 +40,5 @@ export function attachOutfit(body, surface) {
     oval(b, toast, 0, 0, 0, 0.053, 0.053, 0.021);
     oval(b, pearl, 0, 0, 0.012, 0.032, 0.032, 0.016);
   }
-  return { extras };
+  return { extras, wardrobe: collection(body, surface, arms, ears, extras) };
 }

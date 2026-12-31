@@ -1,3 +1,4 @@
+import { fabricColor } from "../character/wardrobe/fabric.js";
 // Độ đậm thay đổi nhẹ theo tọa độ trên lưới, không nhiễu theo thời gian.
 export const inkVertex = `
 #ifdef INK
@@ -8,6 +9,9 @@ void inkOffset(inout vec4 v, vec3 normalInView, vec3 p) {
     float pen = 1. + .062*sin(dot(p,vec3(21.,13.,7.))) + .041*sin(48.*p.y-31.*p.x+16.*p.z);
     vec3 dir=normalize(normalInView+vec3(1.e-6));
     v.xyz+=thickness*pen*dir;
+    #ifdef GARMENT
+      v.z+=1.65*thickness;
+    #endif
     #ifdef TAIL
       // Nhấc đường viền tới chỗ đuôi gặp mặt lưng.
       v.z+=.066;
@@ -20,8 +24,11 @@ void inkOffset(inout vec4 v, vec3 normalInView, vec3 p) {
 // trước khi biến dạng. fwidth giữ cạnh mịn trên cả điện thoại lẫn desktop.
 export const celFragment = `
 uniform vec3 lightColor,darkColor;
-uniform float shine,suit,cheek;
+uniform float shine,suit,cheek,look;
 varying vec3 n,local;
+#ifdef BAND
+varying vec2 selve;
+#endif
 float fillShape(float d) {
   float aa=max(.0006,.6*fwidth(d));
   return 1.-smoothstep(-aa,aa,d);
@@ -46,10 +53,9 @@ void main() {
         float stroke=.020+.0023*sin(29.*local.x+10.*local.y)+.0018*cos(47.*local.y);
         hood=suit*fillShape(abs(edge-1.)-stroke);
       #endif
-      vec3 base = mix(lightColor,vec3(1.,.898,.58),costumed);
-      vec3 low  = mix(darkColor,vec3(1.,.772,.396),costumed);
+      ${fabricColor}
       // Mảng tối nhỏ dưới má dừng trước vùng trán và bụng.
-      c=mix(base, low, .67*shade+.17*shadow);
+      c=mix(mix(base, low, .67*shade+.17*shadow),ink,darkEdge);
       #ifdef BODY
 
         vec2 uv=(vec2(abs(local.x),local.y)-vec2(.411-.018*suit,.468))/vec2(.126,.089);
@@ -62,7 +68,7 @@ void main() {
       #ifdef EAR
         float center=.106-.054*(local.y-1.24);
         float d=length(vec2((abs(local.x)-center)/.039,(local.y-1.389)/.237));
-        c=mix(c,vec3(1.,.78,.776),fillShape(d-1.)*smoothstep(-.04,.011,local.z)*(1.-suit));
+        c=mix(c,vec3(1.,.78,.776),fillShape(d-1.)*smoothstep(-.04,.011,local.z)*pinkEar);
       #endif
       c+=.058*shine*rim;
     #endif
@@ -71,6 +77,19 @@ void main() {
     #endif
     #ifdef CANDY
       c=mix(lightColor,darkColor,.53*(1.-smoothstep(.07,.104,light)));
+      #ifdef APRON
+        float u=atan(local.x,local.z+.00001);
+        c=mix(c,vec3(1.,.987,.92),fillShape(.49-cos(39.*u)));
+      #endif
+      #ifdef GINGHAM
+        vec2 uv=vec2(local.x+local.y,local.y-local.x+local.z*.34);
+        float stripeX=fillShape(cos(94.*uv.x));
+        float stripeY=fillShape(cos(94.*uv.y));
+        c=mix(c,vec3(1.,.996,.95),.49*(stripeX+stripeY));
+      #endif
+      #ifdef BAND
+        c=mix(c,vec3(.246,.132,.109),fillShape(min(selve.x,selve.y)-.009));
+      #endif
 
     #endif
   #endif

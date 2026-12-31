@@ -1,7 +1,7 @@
 import { Vector2, Vector3, Raycaster } from "../../vendor/three.js";
 
 // Chiếu hai má ra màn hình cho ngón tay dễ chạm. Thử tia 3D trên phần còn lại
-// để phân biệt trán và bụng theo trục cục bộ, kể cả lúc lộn ngược.
+// để phân biệt trán và bụng theo trục cục bộ, kể cả khi nhảy.
 export function createHitTest(rabbit, camera, view) {
   const cheeks = [new Vector3(), new Vector3()];
   const ray = new Raycaster(),
@@ -32,6 +32,7 @@ export function createHitTest(rabbit, camera, view) {
     ray.setFromCamera(mouse, camera);
     hits.length = 0;
     ray.intersectObjects(touchable, false, hits);
+    while (hits.length && hits[0].object.parent.visible === false) hits.shift();
     if (!hits.length) {
       // Cho phép bắt đầu vuốt ở khe hẹp giữa hai tai.
       local.set(0, 1.31, -0.04);

@@ -22,7 +22,7 @@ export function createReactions() {
       linger = 0;
       direction = 0;
     },
-    update(dt, reduced, voice) {
+    update(dt, reduced, voice, style = "sway") {
       if (!hold) linger = Math.max(0, linger - dt);
       const easing = reduced ? 1 : 1 - Math.exp(-dt * 13);
       const pet = hold ? 1 : Math.min(1, linger * 4.5);
@@ -34,7 +34,10 @@ export function createReactions() {
       const target = reduced
         ? 0
         : out.pet * (-0.043 - 0.124 * direction) +
-          out.song * (0.045 - 0.12 * out.jaw);
+          out.song *
+            (style === "jump"
+              ? 0.013 - 0.03 * out.jaw
+              : 0.045 - 0.12 * out.jaw);
       out.lean += (target - out.lean) * easing;
       return out;
     },

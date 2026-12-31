@@ -1,3 +1,4 @@
+import { findLook } from "../config/looks.js";
 import { timing } from "../config/voices.js";
 const key = "usagi.settings.v2";
 export function readSettings() {
@@ -9,7 +10,13 @@ export function readSettings() {
     volume: Number.isFinite(saved.volume)
       ? Math.min(1, Math.max(0, saved.volume))
       : timing.defaultVolume,
+    look: findLook(saved.look).id,
+    tools: {
+      moon: saved.tools?.moon !== false,
+      matsuri: saved.tools?.matsuri !== false,
+    },
     muted: saved.muted === true,
+    dance: saved.dance === "jump" ? "jump" : "sway",
     idle: saved.idle !== false,
     reduce:
       typeof saved.reduce === "boolean"

@@ -73,6 +73,23 @@ a {
 .settings label {
   padding: 8px 12px;
 }
+.dance-choice {
+  justify-content: space-between;
+}
+.dance-choice select {
+  font: inherit;
+  color: inherit;
+  border: 1.5px solid #d79a51;
+  border-radius: 12px;
+  background: #fffdf6;
+  padding: 4px 10px;
+  min-width: 52%;
+  cursor: pointer;
+}
+.dance-choice select:focus-visible {
+  outline: 3px solid #297568;
+  outline-offset: 1px;
+}
 .volume input {
   flex: 1;
   min-width: 46px;

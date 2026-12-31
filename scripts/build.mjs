@@ -55,7 +55,14 @@ let html = read("index.html")
         return "url(data:font/woff2;base64," + base64(font) + ")";
       },
     );
-    return "<style>" + css + "</style>";
+    return (
+      "<style>" +
+      css.replace(
+        /\.\.\/assets\/images\/looks\.webp/g,
+        () => "data:image/webp;base64," + base64("assets/images/looks.webp"),
+      ) +
+      "</style>"
+    );
   });
 const licenses = ["Three-License.txt", "Nunito-License.txt"]
   .map((file) => read("licenses/" + file))
@@ -76,5 +83,5 @@ html = html.replace(
 <script>${code}</script>`,
 );
 mkdirSync(resolve(root, "dist"), { recursive: true });
-writeFileSync(resolve(root, "dist/Usagi-Studio-v3.html"), html);
-console.log("Đã tạo dist/Usagi-Studio-v3.html");
+writeFileSync(resolve(root, "dist/Usagi-Studio-v7.html"), html);
+console.log("Đã tạo dist/Usagi-Studio-v7.html");

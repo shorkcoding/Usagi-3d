@@ -30,8 +30,10 @@ export function createFace(body, base) {
       add(parent, cap, material);
     }
   }
-  const setMouth = createMouth(body, line, surface, ink);
-  const resting = [];
+  const mouth = group(body);
+  const lip = group(mouth, 0, 0.417, surface(0, 0.417) + 0.04);
+  lip.name = "MouthAnchor";
+  const setMouth = createMouth(mouth, line, surface, ink);
   const eyes = [],
     closed = [],
     anchors = [];
@@ -83,19 +85,6 @@ export function createFace(body, base) {
       0.0145,
     );
     closed.push(lid);
-    const sleepy = group(body);
-    line(
-      sleepy,
-      [
-        [0.151, 0.615],
-        [0.178, 0.596],
-        [0.213, 0.589],
-        [0.246, 0.597],
-        [0.268, 0.615],
-      ].map(([x, y]) => [x * s, y]),
-      0.013,
-    );
-    resting.push(sleepy);
     for (let j = -1; j < 2; j++) {
       const x = 0.411 * s + 0.046 * j,
         y = 0.47 - 0.005 * Math.abs(j);
@@ -113,5 +102,5 @@ export function createFace(body, base) {
     }
     anchors.push(group(body, 0.411 * s, 0.467, surface(0.411 * s, 0.467)));
   }
-  return { eyes, closed, anchors, resting, setMouth, surface };
+  return { eyes, closed, anchors, setMouth, surface, line, mouth, lip };
 }

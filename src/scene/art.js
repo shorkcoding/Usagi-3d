@@ -1,3 +1,4 @@
+import { relief } from "../character/wardrobe/fabric.js";
 import * as T from "../../vendor/three.js";
 import { inkVertex, celFragment } from "./ink.js";
 export const v3 = (x, y, z) => new T.Vector3(x, y, z);
@@ -23,18 +24,27 @@ export const srgb = (hex) => new T.Color(hex).convertLinearToSRGB();
 export const shared = {
   pullL: { value: v3() },
   pullR: { value: v3() },
+  puff: { value: v3() },
+  look: { value: 0 },
   suit: { value: 0 },
   cheek: { value: 0 },
   shine: { value: 0 },
 };
 const vertex = `
-uniform vec3 pullL,pullR;
-uniform float suit;
+uniform vec3 pullL,pullR,puff;
+uniform float suit,look;
 varying vec3 n, local;
+#ifdef BAND
+attribute vec2 seamDist;
+varying vec2 selve;
+#endif
 ${inkVertex}
 #ifdef BODY
 attribute vec3 jacket;
 attribute vec3 jacketNormal;
+#endif
+#ifdef EAR
+attribute vec3 earRest;
 #endif
 float weight(vec3 p, float s){
  vec3 d=(p-vec3(.489*s,.477,.45))*vec3(3.1,4.57,1.75);
@@ -43,13 +53,20 @@ float weight(vec3 p, float s){
 void main(){
  vec3 p=position, norm=normal;
  local=p;
+ #ifdef BAND
+ selve=seamDist;
+ #endif
+ #ifdef EAR
+ local=earRest;
+ #endif
  #ifdef BODY
  p+=jacket*suit;
  norm=mix(normal,jacketNormal,suit);
  #endif
+ ${relief}
  #ifdef SOFT
- vec3 dl=pullL*weight(position,-1.);
- vec3 dr=pullR*weight(position,1.);
+ vec3 dl=(pullL+puff.x*vec3(-.146,-.026,.082))*weight(position,-1.);
+ vec3 dr=(pullR+puff.y*vec3(.146,-.026,.082))*weight(position,1.);
  vec3 delta=dl+dr;
  vec3 gl=-2.*(position-vec3(-.489,.477,.45))*vec3(9.61,20.88,3.06);
  vec3 gr=-2.*(position-vec3(.489,.477,.45))*vec3(9.61,20.88,3.06);

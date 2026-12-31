@@ -22,10 +22,12 @@ export const voiceMap = {
   idle: "song",
   wave: "wula",
   jump: "wula",
-  flip: "huh",
   dress: "chirp",
   undress: "huh",
   unmute: "wula",
+  yummy: "chirp",
+  sour: "huh",
+  joy: "wula",
 };
 export const timing = {
   idleFirst: 20,

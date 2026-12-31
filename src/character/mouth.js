@@ -146,10 +146,11 @@ export function createMouth(body, line, surface, ink) {
     underSmile(0.041, 0.034),
     underSmile(0.082, 0.042),
     underSmile(0.061, 0.039),
+    underSmile(0.121, 0.061),
   ];
   const timing = createMouthTiming();
-  return function setMouth(dt, asleep, singing, level, reduced) {
-    const frame = asleep ? 0 : timing(dt, singing, level, reduced);
+  return function setMouth(dt, singing, level, reduced, eating = -1) {
+    const frame = eating >= 0 ? eating : timing(dt, singing, level, reduced);
     drawings.forEach((cel, index) => {
       cel.visible = index === frame;
     });

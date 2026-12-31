@@ -16,7 +16,7 @@ export async function createUsagi(scene, data) {
     body = group(turn, 0, -0.566, 0);
   const butter = (type) => paint("#fff0c7", "#f9d899", "PLUSH " + type);
   const coat = butter("BODY SOFT"),
-    fur = butter(""),
+    fur = butter("ARM"),
     earM = butter("EAR"),
     foot = butter("FOOT");
   const take = (key, parent, material) => {
@@ -61,7 +61,7 @@ export async function createUsagi(scene, data) {
   for (const limb of [...arms, ...feet, ...ears])
     limb.children[0].layers.enable(1);
 
-  const props = attachOutfit(body, face.surface);
+  const props = attachOutfit(body, face.surface, arms, ears);
   const rig = { spin, turn, body, arms, ears, feet, pom, ...face, ...props };
   return {
     spin,
@@ -73,6 +73,7 @@ export async function createUsagi(scene, data) {
     wag: pom.wag,
     ears,
     anchors: face.anchors,
+    lip: face.lip,
     ...animateCharacter(rig),
   };
 }

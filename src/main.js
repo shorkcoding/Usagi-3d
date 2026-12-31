@@ -1,4 +1,5 @@
 import { createStage } from "./scene/stage.js";
+import { createDanceMarks } from "./scene/dance-marks.js";
 import { createNotes } from "./scene/notes.js";
 import { createUsagi } from "./character/model.js";
 import { createPlayer } from "./audio/player.js";
@@ -6,6 +7,7 @@ import { createIdleTimer } from "./audio/idle.js";
 import { bindGestures } from "./input/gestures.js";
 import { bindControls, notify, savePhoto } from "./ui/controls.js";
 import { readSettings } from "./ui/settings.js";
+import { bindFeeding } from "./ui/feeding.js";
 
 const now = () => performance.now() / 1000;
 async function main() {
@@ -16,16 +18,19 @@ async function main() {
   const { scene, camera, view, fx } = stage;
   const rabbit = await createUsagi(scene);
   const notes = createNotes(scene);
+  const marks = createDanceMarks(scene);
   const prefs = readSettings();
   const voice = createPlayer(prefs, notify);
   const idle = createIdleTimer((name) => voice.play(name));
   let pose = 0,
-    suit = false,
+    suit = prefs.look,
     time = 0,
     last = now(),
     frameId,
     capture = false;
+  rabbit.dress(suit, prefs.tools[suit]);
   fx.setReducedMotion(prefs.reduce);
+  document.body.classList.toggle("restrained", prefs.reduce);
 
   // Chỉ mở AudioContext từ thao tác trực tiếp. Một lượt xoa dài không gây phát lặp liên tục.
   function activity() {
@@ -48,6 +53,7 @@ async function main() {
   }
   function pause() {
     input.cancel();
+    feeding.cancel();
     voice.stop();
   }
   function resume() {
@@ -59,12 +65,45 @@ async function main() {
     resume,
     change() {
       voice.sync();
+      document.body.classList.toggle("restrained", prefs.reduce);
       fx.setReducedMotion(prefs.reduce);
       idle.activity(now());
     },
     unmute() {
       activity();
-      voice.play("unmute");
+      if (!feeding.active) voice.play("unmute");
+    },
+    touchFood() {
+      activity();
+      voice.stop();
+    },
+    fitting(active) {
+      input.cancel();
+      activity();
+      controls.hideHint();
+      if (active) input.front();
+    },
+    dining(active) {
+      rabbit.wardrobe.dining(active);
+      input.cancel();
+      activity();
+      voice.stop();
+      controls.hideHint();
+      if (active) input.front();
+      rabbit.pose(active ? 0 : pose);
+    },
+    openPlayground() {
+      idle.activity(now());
+      voice.unlock();
+    },
+    sing() {
+      if (voice.singing) {
+        voice.stop();
+        idle.activity(now());
+        return;
+      }
+      activity();
+      action("belly");
     },
     pose(index, name) {
       input.cancel();
@@ -73,15 +112,16 @@ async function main() {
       pose = index;
       rabbit.pose(index);
       fx.trigger("pose");
-      if (name === "sleep" || name === "stand") voice.stop();
+      if (name === "stand") voice.stop();
       else voice.play(name);
     },
-    suit(on) {
-      suit = on;
+    suit(id, withProp, propOnly = false) {
+      suit = id;
       activity();
-      rabbit.dress(suit);
+      rabbit.dress(suit, withProp);
       fx.trigger("suit");
-      voice.play(on ? "dress" : "undress");
+      if (!voice.singing && !propOnly)
+        voice.play(id !== "plain" ? "dress" : "undress");
     },
     photo() {
       activity();
@@ -90,6 +130,7 @@ async function main() {
     },
   };
   const controls = bindControls({ prefs, events, signal });
+  const feeding = bindFeeding({ rabbit, stage, prefs, voice, events, signal });
   const input = bindGestures({
     canvas,
     rabbit,
@@ -108,7 +149,9 @@ async function main() {
     rabbit.spin.rotation.y = view.angle;
     idle.tick(
       now(),
-      pose !== 0 ||
+      feeding.active ||
+        controls.fitting() ||
+        pose !== 0 ||
         input.busy ||
         !voice.ready ||
         voice.busy ||
@@ -116,13 +159,26 @@ async function main() {
         prefs.muted ||
         !prefs.volume,
     );
+    feeding.update(dt);
     const sound = voice.sample();
-    const lift = rabbit.update(dt, time, prefs.reduce, view.jumpHeight, sound);
-    notes(dt, sound, view.width / view.unit, prefs.reduce);
-    stage.draw(dt, time, lift, prefs.reduce);
+    const ratio = view.width / view.unit;
+    const lift = rabbit.update(
+      dt,
+      time,
+      prefs.reduce,
+      view.jumpHeight,
+      sound,
+      ratio,
+      prefs.dance,
+    );
+    controls.setSinging(sound.singing);
+    feeding.draw();
+    notes(sound, ratio, prefs.reduce, rabbit.travel);
+    marks(rabbit.travel, lift);
+    stage.draw(dt, time, lift, prefs.reduce, rabbit.travel);
     if (capture) {
       capture = false;
-      savePhoto(canvas, pose, suit);
+      savePhoto(canvas, feeding.active ? 0 : pose, suit);
     }
   }
   function animate() {

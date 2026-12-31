@@ -22,9 +22,8 @@ export function createNotes(scene) {
     node.visible = false;
     return node;
   });
-  let age = 0;
-  return (dt, song, ratio, reduced) => {
-    age = song.singing ? age + dt : 0;
+  return (song, ratio, reduced, travel) => {
+    const age = song.seconds;
     for (let i = 0; i < notes.length; i++) {
       const n = notes[i],
         side = i % 2 ? -1 : 1;
@@ -32,12 +31,14 @@ export function createNotes(scene) {
       if (!n.visible) continue;
       const u = reduced ? 0.52 : (age * 0.72 + i * 0.335) % 1;
       const reach = Math.min(
-        ratio * 0.39,
-        0.84 + 0.067 * Math.sin(Math.PI * u),
+        ratio * 0.418,
+        1.23 + 0.084 * Math.sin(Math.PI * u),
       );
       n.position.set(
-        side * reach,
-        0.56 + (ratio < 2.7 ? 0.65 : 0.83) * u,
+        side * reach + 0.13 * travel.x,
+        (ratio < 3.3 ? 1.08 : 0.695) +
+          (ratio < 3.3 ? 0.46 : 0.84) * u +
+          0.063 * Math.abs(travel.dash),
         0.09,
       );
       n.rotation.z = side * (-0.28 + 0.24 * u);

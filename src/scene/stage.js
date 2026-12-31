@@ -89,8 +89,8 @@ export function createStage(canvas, dock) {
     camera,
     view,
     fx,
-    draw(dt, time, lift, reduced) {
-      room(time, lift, view.width / view.unit, reduced);
+    draw(dt, time, lift, reduced, travel) {
+      room(time, lift, view.width / view.unit, reduced, travel);
       fx.update(dt);
       fx.draw();
     },

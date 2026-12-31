@@ -35,8 +35,10 @@ export function environment(scene) {
     -0.477,
     -0.8,
   );
-  return (t, lift, ratio, reduce) => {
-    floor.scale.x = 1 - lift * 0.15;
+  return (t, lift, ratio, reduce, travel) => {
+    floor.position.x = travel.x;
+    floor.scale.x = travel.size * (1 - lift * 0.15);
+    floor.scale.y = travel.size;
     shadow.uniforms.fade.value = 1 - lift * 0.53;
     for (let i = 0; i < props.length; i++) {
       let p = props[i],
@@ -47,6 +49,8 @@ export function environment(scene) {
       p.rotation.set(0.12, 0.275 * w + 0.18, a[3] + 0.085 * w);
       p.scale.setScalar(a[2] * Math.min(1, ratio / 3.35));
       p.visible = ratio > 2.7 || i < 2;
+      p.position.x += Math.sign(a[0]) * travel.amount * 0.4;
+      p.scale.multiplyScalar(1 - 0.72 * travel.amount);
       if (ratio < 2.7) p.position.y = (i ? 0.089 : 1.324) + 0.028 * w;
     }
   };

@@ -1,13 +1,22 @@
 import { assetBytes } from "../assets.js";
 import { clips, timing, voiceMap } from "../config/voices.js";
+import { createMunch } from "./munch.js";
 
 // Một kênh thoại duy nhất. Mỗi lệnh mới hủy yêu cầu giải mã chưa hoàn tất trước đó.
 export function createPlayer(prefs, notify) {
   const cache = new Map();
   const meter = new Float32Array(512);
-  const state = { name: null, action: null, singing: false, level: 0 };
+  const state = {
+    name: null,
+    action: null,
+    singing: false,
+    level: 0,
+    seconds: 0,
+    duration: 0,
+  };
   let ctx,
     master,
+    munch,
     analyser,
     current,
     unlocked = false,
@@ -44,6 +53,7 @@ export function createPlayer(prefs, notify) {
         analyser.fftSize = meter.length;
         analyser.connect(master);
         master.connect(ctx.destination);
+        munch = createMunch(ctx, master);
       }
       if (ctx.state !== "running") ctx.resume().catch(fail);
       if (!unlocked) {
@@ -57,9 +67,10 @@ export function createPlayer(prefs, notify) {
   function resetState() {
     state.name = state.action = null;
     state.singing = false;
-    state.level = 0;
+    state.level = state.seconds = state.duration = 0;
   }
   function stop() {
+    munch?.stop();
     serial++;
     if (current) {
       const { source, gain } = current;
@@ -82,7 +93,13 @@ export function createPlayer(prefs, notify) {
       (now - lastAt < timing.repeatGuard || state.singing)
     )
       return;
-    if (current && !state.singing && now - lastAt < timing.voiceGap) return;
+    if (
+      current &&
+      !state.singing &&
+      !clips[name].singing &&
+      now - lastAt < timing.voiceGap
+    )
+      return;
     let ticket = ++serial;
     try {
       const audio = await load(name);
@@ -113,7 +130,8 @@ export function createPlayer(prefs, notify) {
       gain.gain.linearRampToValueAtTime(0, t + duration);
       source.connect(gain);
       gain.connect(analyser);
-      current = { source, gain };
+      current = { source, gain, startAt: t };
+      state.duration = duration;
       state.name = lastName = name;
       state.action = action;
       state.singing = Boolean(clip.singing);
@@ -137,6 +155,10 @@ export function createPlayer(prefs, notify) {
   }
   function sample() {
     if (current && state.singing) {
+      state.seconds = Math.min(
+        state.duration,
+        Math.max(0, ctx.currentTime - current.startAt),
+      );
       analyser.getFloatTimeDomainData(meter);
       let sum = 0;
       for (const v of meter) sum += v * v;
@@ -177,6 +199,10 @@ export function createPlayer(prefs, notify) {
   }
   return {
     shutter,
+    chew(kind, texture) {
+      if (!prefs.muted && prefs.volume && !document.hidden)
+        munch?.play(kind, texture);
+    },
     unlock,
     play,
     sample,
@@ -187,6 +213,9 @@ export function createPlayer(prefs, notify) {
     },
     get ready() {
       return unlocked && ctx.state === "running";
+    },
+    get singing() {
+      return state.singing;
     },
     get action() {
       return state.action;

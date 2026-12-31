@@ -15,7 +15,7 @@ const gltf = {
   asset: {
     ...source.asset,
     generator:
-      "Usagi Studio 3 • hand-drawn expression, revised silhouette, ink outlines and white tail",
+      "Usagi Studio 7 • hand-drawn expression, revised silhouette, ink outlines and white tail",
   },
   extensionsUsed: ["KHR_materials_unlit"],
   scene: 0,

@@ -11,9 +11,12 @@ import { poses, poseIndex } from "../src/config/poses.js";
 
 test("Mỗi dáng có mã riêng và nút Đứng ở vị trí đầu", () => {
   assert.equal(poseIndex.stand, 0);
+  assert.deepEqual(
+    poses.map((p) => p.id),
+    ["stand", "wave", "jump"],
+  );
   assert.equal(poses.length, Object.keys(poseIndex).length);
-  for (const id of ["jump", "wave", "sleep", "flip"])
-    assert(Number.isInteger(poseIndex[id]));
+  for (const id of ["jump", "wave"]) assert(Number.isInteger(poseIndex[id]));
 });
 test("Vùng trán, má và bụng xoay cùng nhân vật", () => {
   const camera = new OrthographicCamera(-2, 2, 2, -2, 0.1, 10);

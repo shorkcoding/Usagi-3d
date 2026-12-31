@@ -122,30 +122,99 @@ body:not(.ready) #cue {
   display: flex;
   align-items: stretch;
   background: #fffefa;
-  padding: clamp(9px, 1.32dvh, 14px);
-  border-radius: clamp(28px, 4dvh, 40px);
+  padding: calc(var(--size) * 0.12);
+  border-radius: calc(var(--size) * 0.4);
   border: 2px solid #fff;
   box-shadow:
     0 5px 0 #ecdfc8,
     0 9px 0 #93aa6930,
     0 14px 30px #607b4540;
 }
+#dock [hidden] {
+  display: none;
+}
+#play-panel,
 #poses {
   display: flex;
-  gap: clamp(3px, 0.7vw, 11px);
+  gap: calc(0.073 * var(--size));
 }
-#poses button,
-#suit {
+#play-panel {
+  animation: unfold 0.22s ease-out both;
+}
+@keyframes unfold {
+  from {
+    opacity: 0.25;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+#dock button {
   width: var(--size);
-  height: calc(var(--size) * 1.02);
-  border-radius: 23%;
+  height: var(--size);
+  border-radius: calc(var(--size) * 0.25);
   font-weight: 900;
-  font-size: clamp(14px, calc(var(--size) * 0.165), 18px);
-  line-height: 1.2;
+  font-size: clamp(12px, calc(var(--size) * 0.176), 18px);
+  line-height: 1.18;
   white-space: nowrap;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   gap: 3%;
-  padding-bottom: 3px;
+  padding-bottom: 4px;
+}
+#dock svg {
+  width: 95%;
+  height: 68%;
+  transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#dock #playground,
+#dock:not(.playing) #suit {
+  flex-direction: row;
+  gap: calc(var(--size) * 0.09);
+  font-size: clamp(15px, calc(var(--size) * 0.245), 23px);
+  letter-spacing: -0.025em;
+}
+#dock #playground {
+  width: calc(var(--size) * 2.93);
+  background: #ffe98b;
+  box-shadow: inset 0 -5px #ffcb58;
+}
+#dock .slide {
+  width: 25%;
+  height: 78%;
+}
+#dock .arrow {
+  width: calc(var(--size) * 0.23);
+  height: auto;
+  margin-left: 2%;
+}
+#dock.playing #playground {
+  width: calc(var(--size) * 0.62);
+  margin-right: calc(var(--size) * 0.068);
+  border-radius: calc(var(--size) * 0.24);
+}
+#dock.playing #playground :is(.slide, span),
+#sing[aria-pressed="false"] .stop,
+#sing[aria-pressed="true"] .melody {
+  display: none;
+}
+#dock.playing .arrow {
+  width: 46%;
+  rotate: 180deg;
+  margin: 0;
+}
+#dock:not(.playing) #suit {
+  width: calc(var(--size) * 1.96);
+  gap: 0;
+}
+#dock:not(.playing) #suit svg {
+  width: 35%;
+  height: 76%;
+  margin-left: -3%;
+}
+#dock.playing #suit svg {
+  height: 67%;
 }
 #poses button[aria-pressed="true"] {
   background: #fff1ad;
@@ -153,16 +222,22 @@ body:not(.ready) #cue {
     inset 0 0 0 3px #ffbf47,
     inset 0 -6px #ffdf72;
 }
-#dock svg {
-  height: 68%;
-  width: 98%;
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
 .rule {
   width: 2px;
-  margin: calc(var(--size) * 0.115) calc(var(--size) * 0.14);
+  margin: calc(var(--size) * 0.115) calc(var(--size) * 0.137);
   background: #ede7dc;
   border-radius: 2px;
+}
+#sing {
+  background: #d7f5e9;
+  box-shadow: inset 0 -4px #acdfcd;
+  color: #305e54;
+}
+#sing[aria-pressed="true"] {
+  background: #c2f3e1;
+  box-shadow:
+    inset 0 0 0 3px #63c9ad,
+    inset 0 -6px #9ce0cb;
 }
 #suit {
   background: #ffdfdb;
@@ -180,11 +255,17 @@ body:not(.ready) #cue {
     transform: translateY(-3px);
     background: #fff7db;
   }
-  #dock button:hover svg {
-    transform: translateY(-1px) rotate(-5deg) scale(1.025);
+  #dock button:hover svg:not(.arrow) {
+    transform: translateY(-2px) rotate(-5deg) scale(1.04);
   }
   #poses button[aria-pressed="false"]:hover {
     background: #fff6d8;
+  }
+  #dock #playground:hover {
+    background: #ffdf70;
+  }
+  #sing:hover {
+    background: #c5f0de;
   }
   #suit:hover {
     background: #ffd2cd;
@@ -192,7 +273,7 @@ body:not(.ready) #cue {
 }
 button:active,
 .round:active {
-  transform: scale(0.93);
+  transform: scale(0.94);
 }
 #loading {
   position: absolute;

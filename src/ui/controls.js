@@ -1,5 +1,5 @@
-import { createPoseButtons } from "./poses.js";
-import { poses } from "../config/poses.js";
+import { bindCloset } from "./closet.js";
+import { bindPlayground } from "./playground.js";
 import { saveSettings } from "./settings.js";
 import { timing } from "../config/voices.js";
 const $ = (id) => document.getElementById(id);
@@ -12,7 +12,6 @@ export function notify(text) {
 }
 
 export function bindControls({ prefs, events, signal }) {
-  const icons = createPoseButtons($("poses"));
   const bubble = $("bubble"),
     guide = $("guide"),
     volume = $("volume"),
@@ -36,6 +35,7 @@ export function bindControls({ prefs, events, signal }) {
     audio.setAttribute("aria-label", audio.title);
     $("reduce").checked = prefs.reduce;
     $("idle").checked = prefs.idle;
+    $("dance-style").value = prefs.dance;
     volume.value = String(enabled ? Math.round(100 * prefs.volume) : 0);
     $("level").value = volume.value + "%";
   }
@@ -44,21 +44,8 @@ export function bindControls({ prefs, events, signal }) {
     render();
     events.change();
   }
-  icons.forEach((button, i) =>
-    on(button, "click", () => {
-      icons.forEach((b, n) => b.setAttribute("aria-pressed", String(i === n)));
-      if (!i) showHint();
-      else hideHint();
-      events.pose(i, poses[i].id);
-    }),
-  );
-  on($("suit"), "click", () => {
-    hideHint();
-    const enabled = $("suit").getAttribute("aria-pressed") !== "true";
-    $("suit").setAttribute("aria-pressed", String(enabled));
-    $("suit").querySelector("span").textContent = enabled ? "Cởi đồ" : "Mặc đồ";
-    events.suit(enabled);
-  });
+  const setSinging = bindPlayground({ on, events, showHint, hideHint });
+  const fitting = bindCloset({ prefs, on, events, hideHint });
   on(audio, "click", () => {
     if (prefs.volume === 0) {
       prefs.volume = timing.defaultVolume;
@@ -74,6 +61,10 @@ export function bindControls({ prefs, events, signal }) {
   });
   on(volume, "change", () => {
     if (!prefs.muted) events.unmute();
+  });
+  on($("dance-style"), "change", () => {
+    prefs.dance = $("dance-style").value;
+    change();
   });
   on($("idle"), "change", () => {
     prefs.idle = $("idle").checked;
@@ -118,6 +109,8 @@ export function bindControls({ prefs, events, signal }) {
   render();
   return {
     hideHint,
+    fitting,
+    setSinging,
     get paused() {
       return guide.open;
     },
@@ -126,7 +119,8 @@ export function bindControls({ prefs, events, signal }) {
 export function savePhoto(canvas, pose, dressed) {
   const shot = document.createElement("a");
   shot.href = canvas.toDataURL("image/png");
-  shot.download = "Usagi-" + (pose + 1) + (dressed ? "-tho-vang" : "") + ".png";
+  shot.download =
+    "Usagi-" + (pose + 1) + (dressed !== "plain" ? "-" + dressed : "") + ".png";
   shot.click();
   notify("Đã chụp ảnh!");
 }
