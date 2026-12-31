@@ -141,12 +141,54 @@ export function createMouth(body, line, surface, ink) {
     );
     return cel;
   }
+  // Môi chúm quanh sợi mì. Khi nhai, hai nếp ngắn sát khóe miệng
+  // phồng theo má, để mắt bé vẫn mở như lúc ngậm đầy bánh.
+  const sip = group(smile);
+  for (const s of [-1, 1])
+    line(
+      sip,
+      [
+        [0.04 * s, 0.442],
+        [0.035 * s, 0.422],
+        [0.026 * s, 0.409],
+      ],
+      0.01,
+      ink,
+      0.009,
+    );
+  const full = group(smile);
+  for (const s of [-1, 1])
+    line(
+      full,
+      [
+        [0.079 * s, 0.453],
+        [0.098 * s, 0.423],
+        [0.102 * s, 0.391],
+        [0.09 * s, 0.366],
+      ],
+      0.0107,
+      ink,
+      0.011,
+    );
+  line(
+    full,
+    [
+      [-0.026, 0.442],
+      [-0.016, 0.417],
+      [0.009, 0.408],
+    ],
+    0.011,
+    ink,
+    0.009,
+  );
   const drawings = [
     shut,
     underSmile(0.041, 0.034),
     underSmile(0.082, 0.042),
     underSmile(0.061, 0.039),
     underSmile(0.121, 0.061),
+    sip,
+    full,
   ];
   const timing = createMouthTiming();
   return function setMouth(dt, singing, level, reduced, eating = -1) {

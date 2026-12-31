@@ -1,10 +1,10 @@
-# Usagi Studio v7
+# Usagi Studio v9
 
 Usagi 3D có viền mực nâu, màu kem và bóng đổ theo mảng. Bé giữ nét miệng ω khi hát, có đuôi tròn trắng sau lưng và có thể thay mười bộ đồ. Giọng của bé lấy từ bốn bản MP3 trong thư mục `assets/audio/`. Mọi tài nguyên dùng lúc chơi đều đi kèm dự án.
 
 ## Mở và phát triển
 
-- **Chơi ngay** bằng cách mở `dist/Usagi-Studio-v7.html` trong Chrome hoặc Edge có WebGL 2. Tệp này chứa toàn bộ mô hình, âm thanh, mã và phông chữ.
+- **Chơi ngay** bằng cách mở `dist/Usagi-Studio-v9.html` trong Chrome hoặc Edge có WebGL 2. Tệp này chứa toàn bộ mô hình, âm thanh, mã và phông chữ.
 - **Sửa mã** bằng cách mở thư mục gốc trong VS Code. Chạy `npm run dev` với Node.js 20 trở lên, sau đó vào địa chỉ mà cửa sổ lệnh hiển thị. Mặc định là [localhost](http://127.0.0.1:5173/). Lưu thay đổi và tải lại trang. Máy chủ này dùng các tệp riêng trong `src/` và `assets/`.
 - **Đóng gói lại** bằng các lệnh bên dưới trong thư mục chứa `package.json`. Lệnh đầu cần mạng để cài công cụ theo phiên bản đã khóa. Mỗi lần sửa sau đó chỉ cần kiểm tra rồi build lại. Khi cập nhật tệp HTML độc lập, hãy sửa mã nguồn trước vì bản trong `dist/` được ghi lại mỗi lần build.
 
@@ -26,8 +26,10 @@ Chọn **Tủ đồ** ở thanh dưới. Mở ngăn rồi bấm vào ảnh để
 
 | Ngăn | Bộ có sẵn |
 | --- | --- |
-| Dạo chơi | Đầu bếp, Dã ngoại, Vịt con, Dâu tây, Kẻ sọc |
+| Dạo chơi | Đầu bếp, Dã ngoại, Áo mưa, Dâu tây, Kẻ sọc |
 | Hóa trang | Lễ hội, Thỏ trăng, Tôm chiên, Mực ống, Thỏ vàng |
+
+Bộ **Áo mưa** có vành mũ xanh nhạt, tay áo viền xanh, nơ đỏ và hai túi. `findLook` nhận mã lưu cũ `duck` và trả về `raincoat`.
 
 Bộ **Lễ hội** có gậy. Bộ **Thỏ trăng** có chày. Bấm nút ngay cạnh tên bộ để cất hoặc cầm lại. Bé tạm cất đạo cụ khi mở **Cho ăn**. Lúc khay đóng, lựa chọn của bạn được khôi phục. Muốn vẫy tay tự do khi đang cầm chày bằng cả hai tay, hãy chọn **Cất chày**. Trình duyệt ghi nhớ mã bộ đồ và trạng thái của từng đạo cụ khi cho phép lưu cục bộ. Các bộ được chọn nguyên bộ.
 
@@ -44,16 +46,39 @@ await (await import('/scripts/portraits.js')).download()
 
 ## Cho ăn
 
-1. Mở **Cho ăn**. Usagi tạm dừng hát, quay về phía bạn và giữ nguyên trang phục. Mỗi khay có sáu món. Chọn **Bữa chính**, **Trái cây** hoặc **Bánh ngọt** để đổi khay.
+1. Mở **Cho ăn**. Usagi tạm dừng hát, quay về phía bạn và giữ nguyên trang phục. Có 24 món chia đều cho bốn khay **Món tủ**, **Bữa chính**, **Trái cây** và **Bánh ngọt**.
 2. Kéo một món tới miệng. Khi bé há miệng và hiện chữ **Thả ra nào!**, thả tay để bé đón lấy món ăn. Nếu thả hụt, bạn có thể thử lại ngay. Bạn cũng có thể bấm hoặc chạm một lần để tự đưa món tới miệng. Với bàn phím, dùng Tab để chọn món rồi nhấn Enter hoặc phím cách.
-3. Bé cắn hai miếng, phồng má trái phải theo nhịp nhai rồi nuốt. Đồ giòn, trái cây mọng nước và đồ mềm có nhịp và tiếng cắn riêng. Thử cho bé ăn bánh kem để thấy mắt tim, pizza để thấy mắt sao, chanh để thấy bé nhăn mặt hoặc kem ốc quế để thấy bé rùng mình. Khi lời nhắc kéo món hiện lại, bé đã sẵn sàng ăn tiếp.
+3. Bé ăn từ một đến ba miếng tùy món, phồng má theo nhịp nhai rồi nuốt. Đồ giòn, trái cây mọng nước và đồ mềm có nhịp và tiếng cắn riêng. Thử cho bé ăn bánh kem để thấy mắt tim, pizza để thấy mắt sao, chanh để thấy bé nhăn mặt hoặc kem ốc quế để thấy bé rùng mình. Khi lời nhắc kéo món hiện lại, bé đã sẵn sàng ăn tiếp.
 4. Mũi tên trái đóng khay và đưa bé về dáng đã chọn trong Playground. Escape hủy lượt kéo đang diễn ra, hoặc đóng khay nếu không kéo. Lượt ăn chưa xong sẽ dừng khi đóng khay.
 
-Nút loa điều khiển cả giọng Usagi lẫn tiếng cắn và nuốt. Tùy chọn **Giảm chuyển động** giữ các biểu cảm và bỏ hiệu ứng bật nhảy, rung người, vụn thức ăn khi nhai. Không cần kết nối mạng khi chơi bằng tệp HTML đóng gói.
+### Khay Món tủ
+
+| Món | Động tác | Mã kiểu ăn |
+| --- | --- | --- |
+| Bánh mứt | Bé giữ bánh bằng hai tay, cắn ba lần, để lại một ít vụn bên miệng. | `toast` |
+| Cà ri | Bé đặt một tay bên tô cà ri trên bàn, tay kia xúc hai thìa rồi thở phào. | `scoop` |
+| Anh đào | Bé cầm mỗi tay một quả rồi ăn lần lượt từng bên. | `pair` |
+| Mì nóng | Bé gắp mì từ tô trên bàn bằng đũa, chúm miệng hút từng sợi. | `slurp` |
+| Pancake | Bé nhấc bánh khỏi đĩa, ngoạm miếng đầu, ngửa người đưa phần còn lại vào miệng. | `flip` |
+| Bông cải | Bé dùng nĩa lấy lần lượt ba bông trên đĩa, nhai phồng má rồi thở phào. | `fork` |
+
+Các động tác ăn dựa trên bốn clip mẫu. Bàn gỗ xuất hiện với mì nóng, cà ri, bông cải, pancake, sushi, bánh kem và pudding. Tô và đĩa ở nguyên trên bàn tới cuối bữa. 17 món còn lại dùng tay. HTML chạy ngoại tuyến và không cần tệp MP4. Nút loa điều khiển giọng Usagi cùng các tiếng cắn, chạm thìa hoặc nĩa, hút mì và nuốt. Tùy chọn **Giảm chuyển động** giữ các biểu cảm và bỏ hiệu ứng bật nhảy, rung người, vụn thức ăn khi nhai. Không cần kết nối mạng khi chơi bằng tệp HTML đóng gói.
 
 ### Đổi món và biểu cảm
 
-Trong [foods.js](src/config/foods.js), mỗi món có mã duy nhất, tên, loại thức ăn, biểu cảm, màu vụn và lời thoại. Thêm hình SVG với cùng mã vào [food-art.js](src/ui/food-art.js) trong khung 76 × 76. Khay, món kéo và món cầm trên tay dùng chung hình. Dùng `soft`, `crisp` hoặc `juicy` cho nhịp ăn, dùng `happy`, `star`, `love`, `cold` hoặc `sour` cho biểu cảm. Bố cục hiện xếp sáu món trên một hàng. Khi đổi số lượng, cập nhật lưới trong [food.css](styles/food.css) và số món dự kiến trong [meal.test.mjs](tests/meal.test.mjs).
+Trong [foods.js](src/config/foods.js), mỗi món có mã duy nhất, tên, loại thức ăn, biểu cảm, màu vụn, lời thoại và kiểu ăn. Nếu bỏ trống kiểu ăn, bé sẽ dùng kiểu `hold` để cầm món bằng hai tay và cắn hai lần. Thêm hình SVG với cùng mã vào [food-art.js](src/ui/food-art.js) trong khung 76 × 76. Khay và món kéo dùng hình SVG. Anh đào, cà ri, mì nóng và bông cải có mô hình riêng trong bữa ăn. Dùng `soft`, `crisp` hoặc `juicy` cho nhịp ăn, dùng `happy`, `star`, `love`, `cold` hoặc `sour` cho biểu cảm. Bố cục hiện xếp sáu món trên một hàng. Khi đổi số lượng, cập nhật lưới trong [food.css](styles/food.css) và số món dự kiến trong [meal.test.mjs](tests/meal.test.mjs).
+
+### Chỉnh nhịp ăn
+
+[meal-styles.js](src/character/meal-styles.js) chứa các mốc cắn và nuốt tính bằng giây. Mã món được ưu tiên trước kiểu ăn chung nên bông cải có ba mốc riêng, còn các món dùng nĩa khác có một mốc. [meal.js](src/character/meal.js) điều khiển nhịp nhai, mắt và miệng. [nibble.js](src/character/nibble.js) cập nhật nét mặt và chuyển động thân. [feeding.js](src/ui/feeding.js) phát tiếng theo mốc của từng món.
+
+### Chỉnh bàn ăn và tay
+
+- [table.js](src/config/table.js) chứa kích thước đặt bàn, danh sách `servings`, tọa độ từng bông cải và khoảng thời gian `forkLead` từ lúc lấy thức ăn đến khi cắn. Khi thêm món dùng nĩa, thìa hoặc đũa, thêm cả mã món vào `servings` và chọn độ cao điểm lấy thức ăn. Khi đổi số bông, giữ số tọa độ trong `florets` bằng số mốc cắn trong `styles.broccoli.bites`.
+- [dining-table.js](src/scene/dining-table.js) đặt bàn, khăn lót, đĩa, tô và bông cải trong hệ tọa độ của cảnh. [tableware.js](src/scene/tableware.js) dựng tô, dụng cụ, hơi nóng và sợi mì. [snack.js](src/scene/snack.js) điều phối hiển thị từng món.
+- [pickup.js](src/character/pickup.js) đổi từ tọa độ bàn sang tọa độ thân sau khi Usagi cúi đầu. Đầu nĩa đi từ đúng vị trí từng bông đến miệng. [feeding-arms.js](src/character/feeding-arms.js) uốn lưới tay theo đường cong Bézier từ vai đến điểm cầm. Thuộc tính `alongArm` giữ đường viền tay áo trên cánh tay đang uốn. Khi kết thúc, bé dùng lại tay của mô hình gốc.
+
+Để kiểm tra khi đổi mốc, chạy `npm test`. [serving.test.mjs](tests/serving.test.mjs) kiểm tra các mốc cắn, tốc độ khung hình thay đổi, điểm nối vai và điểm cầm trong từng bộ đồ, vị trí tô đĩa khi bé nhai, số bông cải còn lại và việc dọn bàn.
 
 ## Tương tác
 
@@ -105,7 +130,7 @@ Bốn tệp MP3 gốc được giữ nguyên. Điệu nhảy dùng đoạn hát 
 | Nhịp cắn, nuốt và các mốc biểu cảm | [src/character/meal.js](src/character/meal.js) |
 | Má phồng, mắt, miệng, tay ôm món ăn | [src/character/nibble.js](src/character/nibble.js), [src/scene/ink.js](src/scene/ink.js) |
 | Vết cắn, vụn thức ăn và nét nhấn | [src/scene/snack.js](src/scene/snack.js) |
-| Tiếng cắn, nhai và nuốt bằng Web Audio | [src/audio/munch.js](src/audio/munch.js) |
+| Tiếng cắn, thìa, hút mì và nuốt bằng Web Audio | [src/audio/munch.js](src/audio/munch.js) |
 | Danh sách và nhãn dáng | [src/config/poses.js](src/config/poses.js) |
 | Giải mã, lưu đệm, chuyển giọng, chống phát trùng, đo biên độ | [src/audio/player.js](src/audio/player.js) |
 | Bộ đếm chờ | [src/audio/idle.js](src/audio/idle.js) |

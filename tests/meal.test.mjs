@@ -11,10 +11,10 @@ import { acceptsFood, mouthTarget } from "../src/input/feeding.js";
 
 const foods = menus.flatMap((menu) => menu.items);
 
-test("Ba khay có đủ hình, tên riêng và tín hiệu biểu cảm", () => {
+test("Bốn khay có đủ hình, tên riêng và tín hiệu biểu cảm", () => {
   assert.deepEqual(
     menus.map((menu) => menu.items.length),
-    [6, 6, 6],
+    [6, 6, 6, 6],
   );
   assert.equal(new Set(foods.map((food) => food.id)).size, foods.length);
   const icons = new Set();
@@ -30,7 +30,7 @@ test("Ba khay có đủ hình, tên riêng và tín hiệu biểu cảm", () => 
   assert.equal(icons.size, foods.length);
 });
 
-test("Mỗi món được cắn hai lần, nhai hai bên, nuốt và trở về bình thường", () => {
+test("Mỗi món được cắn đúng số lần, nhai hai bên, nuốt và trở về bình thường", () => {
   const meal = createMeal();
   for (const food of foods) {
     meal.aim(true, -0.5);
@@ -38,6 +38,7 @@ test("Mỗi món được cắn hai lần, nhai hai bên, nuốt và trở về 
     assert(meal.start(food));
     assert.equal(meal.start(foods[1]), false);
     assert.equal(meal.state.food, food);
+    const total = meal.state.plan.bites.length;
     const bites = new Set(),
       sides = new Set();
     let gulp = false,
@@ -53,13 +54,16 @@ test("Mỗi món được cắn hai lần, nhai hai bên, nuốt và trở về 
       assert(m.puff >= 0 && m.puff <= 1);
       assert(!(m.close && m.squint));
       if (m.gulp > 0.9) {
-        assert.equal(m.bite, 2);
+        assert.equal(m.bite, total);
         gulp = true;
       }
       if (m.squint) squint = true;
       if (m.sparkle) sparkle = true;
     }
-    assert.deepEqual([...bites], [0, 1, 2]);
+    assert.deepEqual(
+      [...bites],
+      Array.from({ length: total + 1 }, (_, i) => i),
+    );
     assert.equal(sides.size, 2);
     assert(gulp);
     assert.equal(squint, ["sour", "cold"].includes(food.mood));

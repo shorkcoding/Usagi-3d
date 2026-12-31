@@ -4,19 +4,25 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from "../../vendor/three.js";
-import { add, oval, group, v3, paint } from "./art.js";
-import { biteTimes } from "../character/meal.js";
+import { add, oval, group, paint } from "./art.js";
+import { forkLead } from "../config/table.js";
+import { step } from "../character/meal-styles.js";
+import { createTableware } from "./tableware.js";
 
 const sat = (x) => Math.max(0, Math.min(1, x));
 // Dùng lại một tấm hình nhỏ cho mọi món. Mỗi lần cắn chỉ cập nhật họa tiết một lần.
-export function createSnack(scene, anchor) {
+export function createSnack(scene, anchor, body) {
+  const root = group(body);
+  root.name = "MealProps";
+  root.visible = false;
+  const ware = createTableware(root, scene);
   const sheet = document.createElement("canvas");
   sheet.width = sheet.height = 256;
   const ctx = sheet.getContext("2d");
   const map = new CanvasTexture(sheet);
   map.colorSpace = SRGBColorSpace;
   const plate = add(
-    scene,
+    root,
     new PlaneGeometry(1, 1),
     new MeshBasicMaterial({
       map,
@@ -26,7 +32,36 @@ export function createSnack(scene, anchor) {
     }),
   );
   plate.visible = false;
-  const center = v3();
+  const twin = add(root, plate.geometry, plate.material);
+  const cards = [plate, twin];
+  const sigh = group(root),
+    mist = paint("#fffdf5", "#f9f5e5");
+  for (const [x, y, r] of [
+    [0, 0, 0.029],
+    [-0.068, 0.02, 0.041],
+    [-0.123, 0.04, 0.067],
+    [-0.168, 0.003, 0.063],
+    [-0.132, -0.028, 0.049],
+  ])
+    oval(sigh, mist, x, y, 0, r, r, 0.014);
+  const flecks = group(root);
+  for (const [x, y, r] of [
+    [-0.135, -0.03, 0.015],
+    [-0.103, -0.088, 0.009],
+    [0.127, -0.051, 0.012],
+  ]) {
+    const fleck = oval(
+      flecks,
+      paint("#e69847", "#a35431"),
+      x,
+      y,
+      0.007,
+      r,
+      r * 0.86,
+      0.009,
+    );
+    fleck.rotation.z = x * 10;
+  }
   // Ba nét nhấn kiểu truyện tranh bên má đang phồng.
   const marks = group(scene);
   marks.visible = false;
@@ -44,7 +79,7 @@ export function createSnack(scene, anchor) {
     );
     line.rotation.z = 0.5 * i;
   }
-  const crumbs = group(scene),
+  const crumbs = group(root),
     coating = paint("#ffc159", "#ed9134"),
     filling = paint("#fff9bc", "#ffdfa0");
   crumbs.visible = false;
@@ -63,7 +98,7 @@ export function createSnack(scene, anchor) {
       bit,
       sign: i % 2 ? 1 : -1,
       dx: 0.155 + 0.034 * (i % 5),
-      dy: 0.16 + 0.12 * ((i * 3) % 5),
+      dy: 0.12 + 0.086 * ((i * 3) % 5),
       spin: i * 0.63,
     };
   });
@@ -73,7 +108,7 @@ export function createSnack(scene, anchor) {
     if (!image?.naturalWidth) return;
     ctx.clearRect(0, 0, 256, 256);
     ctx.drawImage(image, 0, 0, 256, 256);
-    if (bite === 1) {
+    if (bite > 0) {
       for (const erase of [false, true]) {
         ctx.save();
         ctx.globalCompositeOperation = erase
@@ -86,7 +121,13 @@ export function createSnack(scene, anchor) {
           [201, 14, 59],
         ]) {
           ctx.beginPath();
-          ctx.arc(x, y, r + (erase ? 0 : 8), 0, Math.PI * 2);
+          ctx.arc(
+            x + (bite === 1 ? -31 : 12),
+            y + (bite === 1 ? -11 : 45),
+            r + (erase ? 0 : 8),
+            0,
+            Math.PI * 2,
+          );
           ctx.fill();
         }
         ctx.restore();
@@ -97,6 +138,7 @@ export function createSnack(scene, anchor) {
   }
   return {
     start(img, item) {
+      ware.select(item);
       image = img;
       last = -1;
       coating.uniforms.lightColor.value.set(item.color).convertLinearToSRGB();
@@ -113,30 +155,61 @@ export function createSnack(scene, anchor) {
         marks.position.set(sign * (0.875 + 0.033 * m.chew), 0.446, 0.05);
         marks.scale.set(sign * size, size, 1);
       }
-      plate.visible = !!m.food && t < 0.754 && !!image?.naturalWidth;
-      crumbs.visible = !!m.food && !reduced && t > 0.18 && t < 1.115;
-      if (!plate.visible && !crumbs.visible) return;
-      anchor.getWorldPosition(center);
-      if (plate.visible) {
-        const bitten = m.bite ? 1 : 0;
-        if (bitten !== last) drawFood(bitten);
-        const nibble = sat((t - 0.58) / 0.16);
-        const scale =
-          (1 - nibble * nibble) * (0.405 - 0.092 * sat((t - 0.16) / 0.08));
-        const y = reduced
-          ? 0.062
-          : 0.035 + 0.081 * Math.sin(Math.PI * sat((t - 0.145) / 0.46));
-        plate.scale.setScalar(scale);
-        plate.position.set(
-          center.x + 0.018 * m.side,
-          center.y - y,
-          center.z + 0.22,
-        );
-        plate.rotation.z = reduced ? 0 : -0.09 + 0.19 * Math.sin(t * 8);
+      root.visible = !!m.food;
+      if (!m.food) {
+        ware.draw(m, reduced);
+        return;
       }
+      const { style, id } = m.food;
+      const { bites, gulp } = m.plan;
+      // Miệng co giãn khi nhai, kích thước của thìa và bát vẫn giữ nguyên.
+      anchor.parent.updateMatrix();
+      root.position.copy(anchor.position).applyMatrix4(anchor.parent.matrix);
+      ware.draw(m, reduced);
+      sigh.visible = m.sigh > 0.015;
+      if (sigh.visible) {
+        const travel = step(gulp + 0.033, m.plan.cheer + 0.47, t);
+        sigh.position.set(
+          -0.121 - 0.484 * travel,
+          -0.019 + 0.084 * travel,
+          0.198,
+        );
+        sigh.scale.setScalar(m.sigh);
+      }
+      const elapsed = t - (bites[m.bite - 1] ?? -3);
+      const separate = style === "pair" || style === "fork";
+      const imageFood =
+        id !== "broccoli" &&
+        id !== "cherry" &&
+        style !== "scoop" &&
+        style !== "slurp";
+      const bitten = separate ? 0 : Math.min(m.bite, bites.length - 1);
+      if (imageFood && last !== bitten) drawFood(bitten);
+      cards.forEach((card, i) => {
+        const p = m.pieces[i],
+          fork = style === "fork";
+        let scale = p.size;
+        if (fork)
+          scale = i
+            ? 0
+            : 0.285 * (1 - step(bites[0] - 0.097, bites[0] + 0.065, t));
+        card.visible = imageFood && scale > 0.002 && !!image?.naturalWidth;
+        if (!card.visible) return;
+        if (fork && t < bites[0] - forkLead)
+          card.position.set(m.dish.x, m.dish.y, m.dish.z + 0.012);
+        else card.position.set(p.x, p.y, (p.z ?? 0.098) + (fork ? 0.064 : 0));
+        card.rotation.z = fork ? -0.11 * m.lift : p.angle;
+        card.rotation.x = m.toss * 0.87;
+        card.scale.setScalar(scale);
+      });
+      flecks.visible =
+        (style === "toast" || style === "flip" || style === "slurp") &&
+        m.bite > 0 &&
+        t < gulp + 0.022;
+      crumbs.visible = !reduced && style !== "slurp" && elapsed < 0.415;
       if (crumbs.visible) {
-        const u = sat((t - biteTimes[m.bite - 1]) / 0.45);
-        crumbs.position.set(center.x, center.y - 0.02, center.z + 0.255);
+        const u = sat(elapsed / 0.415);
+        crumbs.position.set(0, -0.009, 0.323);
         for (const { bit, sign, dx, dy, spin } of pieces) {
           const direction = m.bite === 2 ? -sign : sign;
           const size = 0.018 * (1 - u ** 3);

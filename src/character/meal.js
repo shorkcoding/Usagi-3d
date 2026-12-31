@@ -1,19 +1,14 @@
-// Đồng hồ chung cho hai lần cắn, nhai, nuốt và biểu cảm cuối.
-// Tất cả thời gian tính bằng giây từ lúc đưa món tới miệng.
-const step = (a, b, x) => {
-  const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return u * u * (3 - 2 * u);
-};
-const pulse = (a, b, c, d, t) => step(a, b, t) * (1 - step(c, d, t));
-export const biteTimes = [0.18, 0.66];
-export const swallowAt = 1.58,
-  cheerAt = 1.84,
-  mealDuration = 2.75;
+import { styles, step, pulse, targets, choreograph } from "./meal-styles.js";
+export const mealDuration = Math.max(
+  ...Object.values(styles).map((s) => s.end),
+);
 export function createMeal() {
   const m = {};
   function reset() {
     Object.assign(m, {
       food: null,
+      plan: null,
+      ...targets(),
       age: 0,
       ready: 0,
       reach: 0,
@@ -22,6 +17,7 @@ export function createMeal() {
       puff: 0,
       side: 0,
       happy: 0,
+      sigh: 0,
       jump: 0,
       shiver: 0,
       gulp: 0,
@@ -40,6 +36,7 @@ export function createMeal() {
       if (m.food) return false;
       reset();
       m.food = food;
+      m.plan = styles[food.id] ?? styles[food.style] ?? styles.hold;
       return true;
     },
     reset,
@@ -55,54 +52,96 @@ export function createMeal() {
         return;
       }
       const t = (m.age += dt);
-      if (t >= mealDuration) {
+
+      const { bites, gulp, cheer, end } = m.plan;
+      if (t >= end) {
         reset();
         return;
       }
-      const { mood, texture } = m.food;
-      const first = t >= biteTimes[0],
-        second = t >= biteTimes[1];
-      const active = pulse(0.12, 0.25, 1.45, 1.66, t);
-      const phase =
-        (t - 0.18) *
-        Math.PI *
-        (texture === "crisp" ? 8.3 : texture === "juicy" ? 6.6 : 5.3);
-      const chew = (0.5 + 0.5 * Math.cos(phase)) * active;
-      const surprise = pulse(0.61, 0.79, 1.28, 1.53, t);
-      const cheer = pulse(1.7, 1.91, 2.37, 2.72, t);
+      const { mood, texture, style } = m.food;
+      const first = bites[0],
+        last = bites[bites.length - 1];
+      const count = bites.filter((time) => t >= time).length;
+      const since = t - (bites[count - 1] ?? first);
+      const next = bites[count] ?? end + 1;
+      const anticipate =
+        style === "slurp" ? 0 : step(next - 0.24, next - 0.04, t);
+      const active = pulse(
+        first - 0.027,
+        first + 0.098,
+        gulp - 0.089,
+        gulp + 0.07,
+        t,
+      );
+      const rate =
+        texture === "crisp" ? 3.84 : texture === "juicy" ? 3.22 : 2.81;
+      const phase = 2 * Math.PI * rate * since;
+      const chew = (0.5 + 0.5 * Math.cos(phase)) * active * (1 - anticipate);
+      const surprise = pulse(
+        first + 0.17,
+        first + 0.36,
+        last + 0.39,
+        last + 0.62,
+        t,
+      );
       const shiver = mood === "cold" || mood === "sour";
-      m.bite = second ? 2 : first ? 1 : 0;
-      m.ready = !first ? 1 : 0;
-      m.reach = pulse(-0.18, 0.14, 1.47, 1.83, t);
+      const joy = pulse(cheer - 0.14, cheer + 0.1, end - 0.34, end - 0.018, t);
+      m.bite = count;
+      m.ready = anticipate;
+      m.reach = pulse(-0.091, 0.066, gulp - 0.14, gulp + 0.19, t);
       m.chew = reduced ? 0 : chew;
-      m.happy = cheer;
-      m.gulp = reduced ? 0 : pulse(1.47, 1.62, 1.67, 1.82, t);
-      m.jump = reduced ? 0 : Math.sin(Math.PI * step(1.73, 2.24, t));
-      m.puff = active * (reduced ? 0.54 : 0.58 + 0.42 * chew);
-      m.side = reduced ? 0 : Math.sin(phase * 0.5 + 0.6) * active;
+      m.happy = joy;
+      m.sigh =
+        !reduced && (style === "scoop" || style === "fork")
+          ? pulse(gulp + 0.022, cheer, cheer + 0.163, cheer + 0.486, t)
+          : 0;
+      m.gulp = reduced
+        ? 0
+        : pulse(gulp - 0.118, gulp + 0.024, gulp + 0.084, gulp + 0.239, t);
+      m.jump = reduced
+        ? 0
+        : Math.sin(Math.PI * step(cheer - 0.086, cheer + 0.46, t)) *
+          (1 - 0.78 * m.sigh);
+      m.puff =
+        active *
+        (reduced ? 0.54 : 0.61 + 0.39 * chew) *
+        (1 - 0.57 * anticipate);
+      m.side = reduced
+        ? 0
+        : Math.sin(0.5 * phase + 0.87) * (count % 2 ? 1 : -1) * active;
       m.shiver = !reduced && shiver ? surprise * Math.sin(t * 39) : 0;
+      choreograph(m, reduced);
       m.lean = reduced
         ? 0
-        : 0.052 * m.side +
-          0.028 * m.shiver +
-          cheer * (mood === "love" ? 0.125 : -0.093);
+        : 0.054 * m.side +
+          0.15 * m.sigh +
+          0.028 * m.shiver -
+          0.58 * m.yaw +
+          0.069 * m.toss +
+          joy * (mood === "love" ? 0.125 : -0.093);
       m.squint = shiver && surprise > 0.3;
-      m.sparkle = (mood === "star" || mood === "love") && cheer > 0.35;
+      m.sparkle = (mood === "star" || mood === "love") && joy > 0.35;
+      // Trong clip mẫu, bé nhai mở mắt, chớp nhanh khi cắn rồi ngửa đầu nuốt.
+      const blink = count > 0 && since < 0.129;
       m.close =
-        (t > 0.16 && t < 0.39) ||
-        (t > 0.655 && t < 1.56 && !m.squint) ||
-        (t > 1.59 && t < 1.79) ||
-        (cheer > 0.35 && !m.sparkle);
-      m.mouth =
-        !first || (t > 0.5 && !second)
+        !m.squint &&
+        (blink ||
+          (t > gulp - 0.057 && t < gulp + 0.188) ||
+          (joy > 0.35 && !m.sparkle && style !== "fork"));
+      const slurping = style === "slurp" && t > 0.295 && t < first;
+      m.mouth = slurping
+        ? 5
+        : anticipate > 0.24
           ? 4
-          : t < 1.76
-            ? m.chew < 0.25 && t < 1.48 && !shiver && !reduced
-              ? 1
-              : 0
-            : cheer > 0.25
-              ? 2
-              : 3;
+          : t > gulp + 0.183
+            ? joy > 0.24
+              ? 4
+              : 3
+            : count === 0
+              ? 3
+              : m.puff > 0.46
+                ? 6
+                : 0;
     },
   };
 }

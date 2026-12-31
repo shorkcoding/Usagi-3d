@@ -1,6 +1,7 @@
 import { v3, shared } from "../scene/art.js";
 import { createReactions } from "./reactions.js";
 import { createMeal } from "./meal.js";
+import { createFeedingArms } from "./feeding-arms.js";
 import { createNibble } from "./nibble.js";
 import { createDance } from "./dance.js";
 import { createEarBend } from "./ears.js";
@@ -23,6 +24,7 @@ export function animateCharacter(rig) {
   const reactions = createReactions();
   const meal = createMeal();
   const nibble = createNibble(rig);
+  const feedArms = createFeedingArms(rig);
   const dance = createDance();
   const bend = ears.map(createEarBend);
   const travel = { x: 0, dash: 0, amount: 0, size: 1, land: 0, side: 0 };
@@ -241,6 +243,7 @@ export function animateCharacter(rig) {
     }
     nibble(meal.state, reduce);
     wardrobe.update(t, meal.state, side, wave, hop, reduce);
+    feedArms(meal.state, reduce);
     setMouth(dt, voice.singing, jaw, reduce, meal.state.mouth);
     pom.update(dt, t, reduce, cloth, pet, rise, pinch, beat, amount);
     return rise + flight + meal.state.jump * 0.46;

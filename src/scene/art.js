@@ -32,6 +32,9 @@ export const shared = {
 };
 const vertex = `
 uniform vec3 pullL,pullR,puff;
+#ifdef FLEX
+attribute float alongArm;
+#endif
 uniform float suit,look;
 varying vec3 n, local;
 #ifdef BAND
@@ -53,6 +56,9 @@ float weight(vec3 p, float s){
 void main(){
  vec3 p=position, norm=normal;
  local=p;
+ #ifdef FLEX
+ local=vec3(.458+alongArm,.118,0.);
+ #endif
  #ifdef BAND
  selve=seamDist;
  #endif

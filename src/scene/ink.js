@@ -8,6 +8,9 @@ void inkOffset(inout vec4 v, vec3 normalInView, vec3 p) {
   #ifdef INK
     float pen = 1. + .062*sin(dot(p,vec3(21.,13.,7.))) + .041*sin(48.*p.y-31.*p.x+16.*p.z);
     vec3 dir=normalize(normalInView+vec3(1.e-6));
+    #ifdef FLEX
+      pen*=mix(1.,smoothstep(.077,.146,alongArm),smoothstep(-.18,.65,dir.y));
+    #endif
     v.xyz+=thickness*pen*dir;
     #ifdef GARMENT
       v.z+=1.65*thickness;
@@ -81,13 +84,13 @@ void main() {
         float u=atan(local.x,local.z+.00001);
         c=mix(c,vec3(1.,.987,.92),fillShape(.49-cos(39.*u)));
       #endif
-      #ifdef GINGHAM
+      #if defined(GINGHAM) || defined(MAT)
         vec2 uv=vec2(local.x+local.y,local.y-local.x+local.z*.34);
         float stripeX=fillShape(cos(94.*uv.x));
         float stripeY=fillShape(cos(94.*uv.y));
         c=mix(c,vec3(1.,.996,.95),.49*(stripeX+stripeY));
       #endif
-      #ifdef BAND
+      #if defined(BAND) && !defined(MAT)
         c=mix(c,vec3(.246,.132,.109),fillShape(min(selve.x,selve.y)-.009));
       #endif
 

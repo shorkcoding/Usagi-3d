@@ -12,8 +12,8 @@ export const looks = [
   },
   { id: "picnic", name: "Dã ngoại", code: 3, page: 0, tint: "#e3f3d5" },
   {
-    id: "duck",
-    name: "Vịt con",
+    id: "raincoat",
+    name: "Áo mưa",
     code: 4,
     page: 0,
     hood: true,
@@ -65,5 +65,6 @@ export const looks = [
   },
 ];
 export function findLook(id) {
+  if (id === "duck") id = "raincoat"; // Giữ bộ đã mặc trong bản cũ.
   return looks.find((item) => item.id === id) || looks[0];
 }

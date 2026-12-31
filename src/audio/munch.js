@@ -36,6 +36,32 @@ export function createMunch(ctx, master) {
         crunchy = texture === "crisp",
         juicy = texture === "juicy";
       const time = ctx.currentTime + 0.003;
+      if (kind === "clink") {
+        const tap = ctx.createOscillator();
+        tap.frequency.setValueAtTime(1621, time);
+        tap.frequency.exponentialRampToValueAtTime(1490, time + 0.03);
+        note(tap, tap, time, 0.081, 0.036);
+        return;
+      }
+      if (kind === "slurp") {
+        // Luồng hơi ngắt thành từng nhịp ngắn theo sợi mì.
+        for (let j = 0; j < 9; j++) {
+          const at = time + j * 0.112;
+          const src = ctx.createBufferSource(),
+            filter = ctx.createBiquadFilter();
+          src.buffer = noise;
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(790 + j * 84, at);
+          filter.frequency.exponentialRampToValueAtTime(
+            2010 + j * 81,
+            at + 0.103,
+          );
+          filter.Q.value = 3.45;
+          src.connect(filter);
+          note(src, filter, at, 0.166, j % 3 === 0 ? 0.16 : 0.115);
+        }
+        return;
+      }
       if (!gulp) {
         for (let i = 0; i < (crunchy ? 3 : 1); i++) {
           const src = ctx.createBufferSource();

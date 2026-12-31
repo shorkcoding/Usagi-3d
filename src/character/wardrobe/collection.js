@@ -54,7 +54,7 @@ export function collection(body, skin, arms, ears, buttons) {
         const s = i ? 1 : -1;
         const arm = arms[i],
           ear = ears[i];
-        if (current.id === "duck" && meal.reach < 0.001)
+        if (current.id === "raincoat" && meal.reach < 0.001)
           arm.position.x += s * 0.032;
         if (
           current.id === "squid" &&
@@ -79,7 +79,7 @@ export function collection(body, skin, arms, ears, buttons) {
           ear.scale.y *= 0.79;
           ear.rotation.z += s * 0.039;
         }
-        if (current.id === "duck") ear.scale.y *= 0.82;
+        if (current.id === "raincoat") ear.scale.y *= 0.82;
         if (current.id === "picnic" || current.id === "stripe")
           ear.scale.y *= 1.044;
         if (holding && current.id === "matsuri" && !i) {

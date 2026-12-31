@@ -75,6 +75,11 @@ if(look==10.)dye=vec3(1.,.957,.934);
  }
 #endif
 #ifdef ARM
+ if(look==4.){
+  float a=length(local.xy-vec2(sign(local.x)*.458,.118));
+  dye=mix(snow,vec3(.78,.90,.96),fillShape(abs(a-.144)-.013));
+  darkEdge=fillShape(abs(a-.161)-.006);
+ }
  if(look==2.||look==6.) {
    float a=length(local.xy-vec2(sign(local.x)*.458,.118));
    costumed=fillShape(a-.18);

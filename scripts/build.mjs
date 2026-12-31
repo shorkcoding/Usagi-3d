@@ -83,5 +83,5 @@ html = html.replace(
 <script>${code}</script>`,
 );
 mkdirSync(resolve(root, "dist"), { recursive: true });
-writeFileSync(resolve(root, "dist/Usagi-Studio-v7.html"), html);
-console.log("Đã tạo dist/Usagi-Studio-v7.html");
+writeFileSync(resolve(root, "dist/Usagi-Studio-v9.html"), html);
+console.log("Đã tạo dist/Usagi-Studio-v9.html");

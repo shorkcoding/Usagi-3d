@@ -1,8 +1,8 @@
+import { forkLead } from "../config/table.js";
 import { menus } from "../config/foods.js";
 import { foodSVG } from "./food-art.js";
 import { foodDrag, mouthTarget } from "../input/feeding.js";
 import { createSnack } from "../scene/snack.js";
-import { swallowAt, cheerAt } from "../character/meal.js";
 
 const $ = (id) => document.getElementById(id);
 export function bindFeeding({ rabbit, stage, prefs, voice, events, signal }) {
@@ -17,7 +17,7 @@ export function bindFeeding({ rabbit, stage, prefs, voice, events, signal }) {
     label = hint.querySelector("span"),
     bubble = $("tasty");
   const on = (node, type, fn) => node.addEventListener(type, fn, { signal });
-  const snack = createSnack(scene, lip);
+  const snack = createSnack(scene, lip, rabbit.body);
   const getTarget = mouthTarget(lip, camera, view);
   let open = false,
     group = 0,
@@ -111,7 +111,7 @@ export function bindFeeding({ rabbit, stage, prefs, voice, events, signal }) {
       const food = menus[group].items[cards[group].indexOf(button)];
       if (!food || !open || !meal.start(food)) return;
       snack.start(button.querySelector("img"), food);
-      say("chew");
+      say("chew", meal.state.plan.label);
       refresh();
     },
   });
@@ -189,7 +189,19 @@ export function bindFeeding({ rabbit, stage, prefs, voice, events, signal }) {
         refresh();
         return;
       }
-      if (previous !== m.bite) voice.chew("bite", food.texture);
+      const { gulp: swallowAt, cheer: cheerAt, bites } = m.plan;
+      if (food.style === "slurp" && last < 0.345 && m.age >= 0.345)
+        voice.chew("slurp", food.texture);
+      const lead = food.style === "fork" ? forkLead : 0.408;
+      if (
+        (food.style === "scoop" || food.style === "fork") &&
+        bites.some((time) => last < time - lead && m.age >= time - lead)
+      )
+        voice.chew("clink", food.texture);
+      if (previous !== m.bite) {
+        voice.chew("bite", food.texture);
+        if (m.bite === bites.length) say("chew");
+      }
       if (last < swallowAt && m.age >= swallowAt) {
         voice.chew("gulp", food.texture);
         say("gulp");
