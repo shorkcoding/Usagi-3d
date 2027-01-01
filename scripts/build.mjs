@@ -1,3 +1,4 @@
+import {pictures} from "../src/config/scenery.js";
 import { build } from "esbuild";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, dirname, posix } from "node:path";
@@ -36,7 +37,7 @@ const result = await build({
 });
 const packed = {};
 for (const name of [
-  "models/usagi.glb",
+  "models/usagi.glb",...pictures,
   ...Object.values(clips).map((c) => "audio/" + c.file),
 ]) {
   packed[name] = base64("assets/" + name);
@@ -83,5 +84,5 @@ html = html.replace(
 <script>${code}</script>`,
 );
 mkdirSync(resolve(root, "dist"), { recursive: true });
-writeFileSync(resolve(root, "dist/Usagi-Studio-v9.html"), html);
-console.log("Đã tạo dist/Usagi-Studio-v9.html");
+writeFileSync(resolve(root, "dist/Usagi-Studio-v11.html"), html);
+console.log("Đã tạo dist/Usagi-Studio-v11.html");

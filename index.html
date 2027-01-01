@@ -10,7 +10,7 @@
     <title>Usagi Studio • Chơi cùng Usagi</title>
     <meta
       name="description"
-      content="Cho Usagi ăn, vuốt đầu, véo má, thử 10 bộ đồ hoặc cùng bé hát và nhảy trong Playground."
+      content="Ru Usagi ngủ, thay cảnh, tắm cho bé, cho bé ăn, vuốt đầu, véo má, thử 10 bộ đồ hoặc cùng bé hát và nhảy trong Playground."
     />
     <link rel="icon" href="assets/images/rabbit.svg" type="image/svg+xml" />
     <link rel="preload" as="fetch" href="assets/models/usagi.glb" crossorigin />
@@ -27,6 +27,8 @@
     <link rel="stylesheet" href="styles/responsive.css" />
     <link rel="stylesheet" href="styles/food.css" />
     <link rel="stylesheet" href="styles/closet.css" />
+    <link rel="stylesheet" href="styles/bath.css" />
+    <link rel="stylesheet" href="styles/sleep.css" />
   </head>
   <body>
     <main id="world" aria-label="Chơi cùng Usagi">
@@ -35,6 +37,11 @@
         tabindex="0"
         aria-label="Usagi 3D. Xoa trán, véo má hoặc chạm bụng để xem bé vừa hát vừa nhảy. Vuốt ngang ngoài đầu và má để xoay. Dùng phím mũi tên để xoay, phím cách để véo má, X để xoa đầu, H để hát, T để xem đuôi."
       ></canvas>
+      <div id="sleep-area" hidden aria-hidden="true"></div>
+      <div id="sleep-hint" role="status" hidden></div>
+      <div id="wash-area" hidden aria-hidden="true"></div>
+      <div id="bath-cursor" hidden aria-hidden="true"></div>
+      <div id="bath-hint" role="status" hidden></div>
       <div id="loading" role="status">
         <img src="assets/images/rabbit.svg" alt="" /><span
           >Usagi đang tới…</span
@@ -93,6 +100,36 @@
           </svg>
         </h1>
         <nav aria-label="Tiện ích">
+          <button
+            id="scenes"
+            class="round"
+            title="Đổi cảnh"
+            aria-haspopup="dialog"
+            aria-label="Đổi cảnh"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect
+                x="2"
+                y="3.5"
+                width="20"
+                height="17"
+                rx="4"
+                fill="#d7f1ff"
+              />
+              <path
+                d="M2.7 17.2L8 11.6 12.4 15.2 16.7 10.7 22 16.1V17Q22 20.5 18 20.5H6Q2.7 20.5 2.7 17.2Z"
+                fill="#a4dfad"
+                stroke-width="1.9"
+              />
+              <circle
+                cx="10"
+                cy="8.1"
+                r="2"
+                fill="#ffda68"
+                stroke-width="1.5"
+              />
+            </svg>
+          </button>
           <button
             id="audio"
             class="round"
@@ -298,6 +335,69 @@
             aria-describedby="meal-hint"
           ></div>
         </section>
+        <button
+          id="bath"
+          aria-controls="bath-panel"
+          aria-expanded="false"
+          title="Tắm rửa"
+        >
+          <span>Tắm rửa</span
+          ><svg
+            class="arrow"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+          >
+            <path
+              d="m9 5 7 7-7 7"
+              stroke="currentColor"
+              stroke-width="3.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <section id="bath-panel" aria-label="Tắm cho Usagi" hidden>
+          <button id="bath-back" aria-label="Quay lại" title="Quay lại">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+              <path
+                d="m15 5-7 7 7 7"
+                stroke="currentColor"
+                stroke-width="3.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <button
+            id="soap"
+            data-tool="soap"
+            aria-pressed="true"
+            title="Kéo để chà xà phòng hoặc nhấn Enter"
+          >
+            <span>Xà phòng</span>
+          </button>
+          <button
+            id="shower"
+            data-tool="shower"
+            aria-pressed="false"
+            title="Kéo để xả nước hoặc nhấn Enter"
+          >
+            <span>Vòi sen</span>
+          </button>
+          <div id="bath-score">
+            <div>
+              <label for="suds-level">Tạo bọt</label
+              ><output id="suds-pct" aria-live="off">0%</output
+              ><progress id="suds-level" max="100" value="0"></progress>
+            </div>
+            <div>
+              <label for="rinse-level">Xả sạch</label
+              ><output id="rinse-pct" aria-live="off">0%</output
+              ><progress id="rinse-level" max="100" value="0"></progress>
+            </div>
+          </div>
+        </section>
         <div class="rule"></div>
         <button id="suit" aria-expanded="false" aria-controls="closet">
           <svg viewBox="0 0 76 76" aria-hidden="true">
@@ -355,6 +455,149 @@
             </g></svg
           ><span>Tủ đồ</span>
         </button>
+        <button id="sleep" aria-controls="sleep-panel" aria-expanded="false">
+          <svg
+            viewBox="0 0 76 76"
+            aria-hidden="true"
+            fill="none"
+            stroke="#5e3e38"
+            stroke-width="2.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M32 6C-2 13 0 62 35 64Q60 65 66 39C46 52 23 27 32 6Z"
+              fill="#ffdc76"
+            />
+            <path d="M19 37q3 5 7 1m3 7q2 3 6 0" />
+            <path
+              d="M53 5L57 13L66 15L59 22L60 31L52 26L44 30L45 21L39 14L49 13Z"
+              fill="#ffbd6f"
+            />
+            <path
+              d="M28 67Q19 65 24 57Q26 51 34 54C36 42 53 41 56 54C70 50 76 66 62 67Z"
+              fill="#fffdf9"
+            />
+            <path stroke="#ffa1af" stroke-width="4" d="M17 44l4 3" /></svg
+          ><span>Đi ngủ</span
+          ><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m9 5 7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3.6"
+            />
+          </svg>
+        </button>
+        <section id="sleep-panel" aria-label="Đi ngủ" hidden>
+          <button id="roll">
+            <svg
+              viewBox="0 0 76 76"
+              aria-hidden="true"
+              fill="none"
+              stroke="#5e3e38"
+              stroke-width="2.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M15 26C24 5 52 5 61 27M60 17L62 28L52 26M61 51C52 72 24 72 15 51M16 61L14 50L24 52"
+                stroke="#604d93"
+                stroke-width="4"
+              />
+              <path
+                d="M38 20Q48 20 51 30Q65 35 57 45Q56 54 38 53Q20 53 18 45Q11 35 24 29Q27 20 38 20Z"
+                fill="#fff9e7"
+              />
+              <path d="M25 36q2 4 6 0M45 36q3 4 6 0M33 41q3 4 5 0q3 4 5 0" />
+              <path
+                d="M23 42h3M50 42h3"
+                stroke="#ff98a7"
+                stroke-width="4"
+              /></svg
+            ><span>Đổi dáng</span>
+          </button>
+          <button id="tuck">
+            <svg
+              viewBox="0 0 76 76"
+              aria-hidden="true"
+              fill="none"
+              stroke="#5e3e38"
+              stroke-width="2.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                fill="#fffbf4"
+                d="M14 20Q13 12 23 11H58Q69 10 66 22L58 58H8Z"
+              />
+              <path fill="#a898f2" d="M11 31L63 32L56 65H12Q4 65 6 56Z" />
+              <path fill="#eadbff" d="M12 23H66Q70 23 68 31L66 38H8L9 29Z" />
+              <path
+                d="M35 40L38 46L45 48L40 53L41 59L35 56L29 58L30 51L26 46L32 46Z"
+                fill="#ffe686"
+                stroke-width="2.2"
+              />
+              <path
+                d="M18 45L20 46M49 57L51 58"
+                stroke="#fff6d6"
+                stroke-width="5"
+              /></svg
+            ><span>Gỡ chăn</span>
+          </button>
+          <button id="lamp">
+            <svg
+              viewBox="0 0 76 76"
+              aria-hidden="true"
+              fill="none"
+              stroke="#5e3e38"
+              stroke-width="2.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                fill="#d69170"
+                d="M34 36H42V58Q57 58 58 66H18Q19 58 34 58Z"
+              />
+              <path d="M57 42V55" />
+              <circle cx="57" cy="55" r="4" fill="#ffcb67" />
+              <path fill="#ffdc91" d="M22 14Q39 6 54 14L64 43Q36 49 12 43Z" />
+              <path
+                d="M38 18L41 25L48 26L42 31L43 38L37 35L31 38L32 31L27 25L34 25Z"
+                fill="#fff9ce"
+                stroke-width="2"
+              /></svg
+            ><span>Bật đèn</span>
+          </button>
+          <button id="wake">
+            <svg
+              viewBox="0 0 76 76"
+              aria-hidden="true"
+              fill="none"
+              stroke="#5e3e38"
+              stroke-width="2.85"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M38 4V10M38 66V72M4 38H10M66 38H72M14 14L19 19M57 57L62 62M14 62L19 57M57 19L62 14"
+                stroke-width="4.1"
+                stroke="#c96c30"
+              />
+              <circle fill="#ffda72" cx="38" cy="38" r="22" />
+              <path
+                d="M25 37Q28 31 31 37M45 37Q48 31 51 37M34 41Q38 47 42 41"
+              />
+              <path
+                stroke="#fc9196"
+                stroke-width="4"
+                d="M24 42L27 43M49 43L52 42"
+              /></svg
+            ><span>Dậy thôi</span>
+          </button>
+        </section>
         <section id="closet" aria-label="Tủ đồ" hidden>
           <button id="rack-back" title="Quay lại" aria-label="Quay lại">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -404,6 +647,13 @@
       <div id="morsel" aria-hidden="true" hidden></div>
       <div id="notice" role="status" aria-live="polite"></div>
     </main>
+    <dialog id="locations" aria-labelledby="choose-location">
+      <form method="dialog">
+        <button class="close" aria-label="Đóng">×</button>
+      </form>
+      <h2 id="choose-location">Đổi cảnh</h2>
+      <div id="destinations"></div>
+    </dialog>
     <dialog id="guide">
       <form method="dialog">
         <button class="close" aria-label="Đóng">×</button>
@@ -432,6 +682,20 @@
       <p>
         <b>Cho ăn</b> bằng cách kéo món vào miệng bé rồi thả. Bạn cũng có thể
         chạm vào món hoặc chọn bằng phím Tab rồi nhấn Enter.
+      </p>
+      <p>
+        <b>Tắm rửa</b> bằng cách kéo xà phòng chà đều lên tai, đầu và bụng bé.
+        Khi đủ bọt, kéo vòi sen qua vùng còn bọt. Bạn cũng có thể chạm để chọn
+        dụng cụ rồi vuốt lên bé, hoặc dùng Tab và Enter để thực hiện từng bước.
+        Mũi tên quay lại sẽ mặc lại bộ đồ cũ.
+      </p>
+      <p>
+        <b>Đi ngủ</b> để bé nằm nghỉ. Chạm bong bóng trên mũi, vuốt bé, đổi
+        dáng, đắp chăn hoặc chỉnh đèn. Bấm <b>Dậy thôi</b> hoặc Esc để trở về.
+      </p>
+      <p>
+        Nút <b>Đổi cảnh</b> hình ngọn núi ở góc trên lưu riêng nền khi chơi và
+        khi ngủ. Phòng tắm có nền riêng.
       </p>
       <div class="settings">
         <label class="volume"
@@ -477,6 +741,16 @@
           rel="noopener"
           >CC BY 4.0</a
         ></small
+      >
+      <small
+        >Ảnh phong cảnh từ
+        <a
+          href="https://chiikawa.toho-movie.jp/himitsu/"
+          target="_blank"
+          rel="noopener"
+          >trang phim Chiikawa</a
+        >
+        © ナガノ / 2026「映画ちいかわ」製作委員会.</small
       >
     </dialog>
     <script type="module" src="src/main.js"></script>

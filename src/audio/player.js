@@ -1,3 +1,4 @@
+import { bathAudio } from "./bath.js";
 import { assetBytes } from "../assets.js";
 import { clips, timing, voiceMap } from "../config/voices.js";
 import { createMunch } from "./munch.js";
@@ -16,6 +17,7 @@ export function createPlayer(prefs, notify) {
   };
   let ctx,
     master,
+    mixer,
     munch,
     analyser,
     current,
@@ -70,6 +72,7 @@ export function createPlayer(prefs, notify) {
     state.level = state.seconds = state.duration = 0;
   }
   function stop() {
+    mixer?.close();
     munch?.stop();
     serial++;
     if (current) {
@@ -198,6 +201,34 @@ export function createPlayer(prefs, notify) {
     click.stop(t + 0.19);
   }
   return {
+    wash(mode) {
+      if (!mode || !ctx || prefs.muted || !prefs.volume || document.hidden) {
+        mixer?.close();
+        return;
+      }
+      mixer ??= bathAudio(ctx, master);
+      mixer.wash(mode);
+    },
+    pop() {
+      if (!ctx || prefs.muted || !prefs.volume) return;
+      const t = ctx.currentTime,
+        pip = ctx.createOscillator(),
+        vol = ctx.createGain();
+      pip.frequency.setValueAtTime(378, t);
+      pip.frequency.exponentialRampToValueAtTime(1080, t + 0.055);
+      pip.frequency.exponentialRampToValueAtTime(780, t + 0.089);
+      vol.gain.setValueAtTime(0.001, t);
+      vol.gain.linearRampToValueAtTime(0.16, t + 0.009);
+      vol.gain.exponentialRampToValueAtTime(0.0001, t + 0.121);
+      pip.connect(vol);
+      vol.connect(master);
+      pip.onended = () => {
+        pip.disconnect();
+        vol.disconnect();
+      };
+      pip.start(t);
+      pip.stop(t + 0.13);
+    },
     shutter,
     chew(kind, texture) {
       if (!prefs.muted && prefs.volume && !document.hidden)

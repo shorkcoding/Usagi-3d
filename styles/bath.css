@@ -1,0 +1,294 @@
+/* Căn khay tắm và các nút theo chiều rộng màn hình. */
+#dock:is(.playing, .feeding, .dressing) #bath,
+#dock.washing > :not(#bath-panel),
+.bathing :is(#cue, #bubble),
+#bath-cursor[hidden],
+#bath-hint[hidden],
+#wash-area[hidden] {
+  display: none;
+}
+#dock #bath {
+  flex-direction: row;
+  gap: calc(var(--size) * 0.075);
+  margin-left: calc(var(--size) * 0.13);
+  width: calc(var(--size) * 2.46);
+  font-size: clamp(15px, calc(var(--size) * 0.245), 23px);
+  background: #c8ebff;
+  color: #2c5978;
+  box-shadow: inset 0 -5px #92d0f4;
+}
+#dock #bath svg {
+  width: 33%;
+  height: 76%;
+}
+#dock:not(.playing, .washing, .feeding, .dressing, .sleeping) {
+  --size: min(9.48vw, 10.7dvh, 108px);
+}
+#dock #bath:hover {
+  background: #b7e3ff;
+}
+#dock.washing {
+  --b: clamp(61px, min(11dvh, 19vw), 103px);
+  border-radius: calc(var(--b) * 0.4);
+  padding: calc(var(--b) * 0.118);
+  box-shadow:
+    0 5px #d8edf3,
+    0 9px #5095b348,
+    0 14px 30px #23668e33;
+}
+#bath-panel {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--b) * 0.116);
+  animation: unfold 0.22s both;
+}
+#dock #bath-back {
+  background: #d5f2ff;
+  color: #2e6e8b;
+  box-shadow: inset 0 -5px #a5d8ee;
+  width: max(36px, calc(var(--b) * 0.59));
+  height: auto;
+  border-radius: calc(var(--b) * 0.25);
+}
+#dock #bath-back svg {
+  width: 48%;
+  height: auto;
+}
+#dock #bath-panel [data-tool] {
+  flex-direction: column;
+  width: calc(var(--b) * 1.24);
+  height: var(--b);
+  font-size: clamp(12px, calc(var(--b) * 0.177), 18px);
+  border-radius: calc(var(--b) * 0.25);
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  background: var(--base);
+  color: var(--tone);
+  box-shadow: inset 0 -4px var(--shade);
+  padding-bottom: 5px;
+  gap: 0;
+}
+#soap {
+  --base: #ffe3e8;
+  --tone: #914052;
+  --shade: #ffb6c8;
+  --edge: #f585a4;
+}
+#shower {
+  --base: #dcf3ff;
+  --tone: #265686;
+  --shade: #a9dbff;
+  --edge: #5babef;
+}
+#dock #bath-panel [aria-pressed="true"][data-tool] {
+  box-shadow:
+    inset 0 0 0 3px var(--edge),
+    inset 0 -6px var(--shade);
+}
+#dock #bath-panel [data-tool] svg {
+  width: 80%;
+  height: 70%;
+  pointer-events: none;
+}
+#dock #bath-panel [data-tool] span {
+  pointer-events: none;
+}
+#bath-score {
+  width: calc(var(--b) * 1.89);
+  padding: 0 calc(0.09 * var(--b));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--b) * 0.077);
+  font-size: clamp(11px, calc(0.168 * var(--b)), 17px);
+  font-weight: 900;
+  line-height: 1.18;
+}
+#bath-score div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: calc(0.035 * var(--b));
+  color: #a14661;
+}
+#bath-score div + div {
+  color: #28628f;
+}
+#bath-score progress {
+  grid-column: 1/3;
+  width: 100%;
+  height: calc(var(--b) * 0.121);
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: #f5eee8;
+  border-radius: 20px;
+  overflow: hidden;
+  --bar: #ff95ad;
+}
+#bath-score div + div progress {
+  --bar: #69c8fd;
+}
+#bath-score progress::-webkit-progress-bar {
+  background: #f5eee8;
+  border-radius: 20px;
+}
+#bath-score progress::-webkit-progress-value {
+  background: var(--bar);
+  border-radius: 20px;
+}
+#bath-score progress::-moz-progress-bar {
+  background: var(--bar);
+  border-radius: 20px;
+}
+#bath-score output {
+  font-variant-numeric: tabular-nums;
+}
+#bath-hint {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  top: calc(var(--floor) + (var(--dock-top) - var(--floor)) * 0.6);
+  color: #275f79;
+  background: #fffffff0;
+  border-radius: 30px;
+  pointer-events: none;
+  padding: 0.3em 0.94em;
+  line-height: 1.25;
+  font-size: clamp(13px, min(3.6vw, 2.16dvh), 20px);
+  font-weight: 900;
+  box-shadow: 0 3px #6db0be63;
+}
+#bath-hint[data-phase="done"] {
+  color: #975111;
+  background: #fff3bd;
+}
+#wash-area {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -5px;
+}
+#bath-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: clamp(65px, calc(var(--u) * 0.413), 120px);
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
+}
+#bath-cursor svg {
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 1px #5c749343);
+}
+#bath-cursor[data-tool="soap"] .spray,
+#bath-cursor[data-tool="shower"] .bar {
+  display: none;
+}
+#bath-cursor .bar {
+  transform-origin: 38px 38px;
+  animation: soap 0.42s ease-in-out infinite alternate;
+}
+#bath-cursor .spray [stroke-dasharray] {
+  animation: jets 0.185s linear infinite;
+}
+#bath-cursor.flip .spray {
+  transform: translate(38px, 38px) scaleX(-1);
+}
+@keyframes jets {
+  to {
+    stroke-dashoffset: -15;
+  }
+}
+@keyframes soap {
+  from {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(12deg);
+  }
+}
+body.washing-now,
+body.washing-now #wash-area,
+body.washing-now #bath-panel [data-tool] {
+  cursor: none !important;
+}
+@media (max-width: 650px) {
+  #dock:not(.playing, .washing, .feeding, .dressing, .sleeping) {
+    --size: min(14.4vw, 10.2dvh);
+    gap: 5px;
+  }
+  #dock:not(.playing, .washing, .feeding, .dressing, .sleeping)
+    :is(#playground, #feed, #bath, #suit) {
+    flex-direction: column;
+    width: min(22.27vw, 110px);
+    height: clamp(63px, 10dvh, 89px);
+    gap: 0;
+    margin: 0;
+    font-size: clamp(10px, 3.06vw, 15px);
+    padding-bottom: 6px;
+  }
+  #dock:not(.playing, .washing, .feeding, .dressing, .sleeping) #bath svg {
+    width: 72%;
+    height: 69%;
+  }
+  #dock.washing {
+    --b: min(17vw, 10.7dvh, 86px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #dock:not(.playing, .washing, .feeding, .dressing, .sleeping) {
+    --size: min(9.5vw, 13.5dvh);
+  }
+  #dock #bath {
+    font-size: clamp(12px, 3.4dvh, 16px);
+  }
+  #dock.washing {
+    --b: min(11vw, 15.6dvh, 74px);
+  }
+  #bath-hint {
+    top: calc(var(--dock-top) - 20px);
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  #dock #bath-panel [data-tool] {
+    font-size: 10px;
+  }
+  #bath-score {
+    font-size: 10px;
+  }
+}
+
+#bath-score label {
+  padding: 0;
+  display: block;
+  background: none;
+  white-space: nowrap;
+}
+#bath-score div {
+  align-items: baseline;
+}
+#bath-score output {
+  justify-self: end;
+}
+.restrained #bath-cursor * {
+  animation: none !important;
+}
+#dock #bath .arrow {
+  width: calc(var(--size) * 0.23);
+  height: auto;
+  margin-left: 0;
+}
+#dock #bath svg:first-child {
+  width: 30%;
+}
+@media (max-width: 650px) {
+  #dock #bath .arrow {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { sceneKey } from "../config/scenery.js";
 import { findLook } from "../config/looks.js";
 import { timing } from "../config/voices.js";
 const key = "usagi.settings.v2";
@@ -10,6 +11,8 @@ export function readSettings() {
     volume: Number.isFinite(saved.volume)
       ? Math.min(1, Math.max(0, saved.volume))
       : timing.defaultVolume,
+    scene: sceneKey(saved.scene),
+    sleepScene: sceneKey(saved.sleepScene, true),
     look: findLook(saved.look).id,
     tools: {
       moon: saved.tools?.moon !== false,

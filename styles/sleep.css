@@ -1,0 +1,242 @@
+#scenes[hidden],
+#dock.sleeping > :not(#sleep-panel),
+#dock:is(.playing, .feeding, .washing, .dressing) #sleep,
+.bedtime :is(#cue, #bubble, #wearing) {
+  display: none;
+}
+#dock:not(.playing, .feeding, .washing, .dressing, .sleeping) {
+  --size: min(7.43vw, 10.7dvh, 106px);
+  gap: calc(var(--size) * 0.105);
+}
+#dock:not(.playing, .feeding, .washing, .dressing, .sleeping) .rule {
+  display: none;
+}
+#dock:not(.playing, .feeding, .washing, .dressing, .sleeping)
+  :is(#playground, #feed, #bath, #suit, #sleep) {
+  margin: 0;
+  flex-direction: row;
+  width: calc(2.39 * var(--size));
+  font-size: clamp(11px, calc(0.238 * var(--size)), 23px);
+  gap: calc(0.063 * var(--size));
+  padding-bottom: 4px;
+}
+#dock:not(.playing, .feeding, .washing, .dressing, .sleeping) #playground {
+  width: calc(var(--size) * 2.87);
+}
+#dock:not(.playing, .feeding, .washing, .dressing, .sleeping)
+  :is(#playground, #feed, #bath, #suit, #sleep)
+  > svg:first-child {
+  width: calc(var(--size) * 0.72);
+  height: 79%;
+}
+#dock #sleep {
+  color: #62478c;
+  background: #e3d8ff;
+  box-shadow: inset 0 -5px #baa4ec;
+}
+#dock #sleep:hover {
+  background: #d6c6fa;
+}
+#dock.sleeping {
+  --size: min(13dvh, 17vw, 96px);
+  box-shadow:
+    0 5px #e7d6ee,
+    0 11px 0 #53345e25,
+    0 18px 38px #44305f42;
+}
+#sleep-panel:not([hidden]) {
+  display: flex;
+  gap: calc(var(--size) * 0.105);
+  animation: unfold 0.25s ease-out;
+}
+#dock #sleep-panel button {
+  width: calc(1.29 * var(--size));
+  height: var(--size);
+  font-size: clamp(11px, calc(0.19 * var(--size)), 20px);
+  padding-bottom: 6px;
+  gap: 0;
+  background: var(--tile);
+  color: var(--text, #674c85);
+  box-shadow: inset 0 -5px var(--base);
+}
+#dock #sleep-panel button:hover {
+  filter: brightness(1.04);
+}
+#dock #sleep-panel button:hover svg {
+  transform: rotate(-8deg);
+}
+#roll {
+  --tile: #eaddff;
+  --base: #cbb4f2;
+}
+#tuck {
+  --tile: #d5eaff;
+  --base: #a4cef8;
+  --text: #355686;
+}
+#lamp {
+  --tile: #ffe3de;
+  --base: #ffbdbb;
+  --text: #974f51;
+}
+#lamp[aria-pressed="true"] {
+  --tile: #fff1ca;
+  --base: #ffc276;
+}
+#wake {
+  --tile: #ffe399;
+  --base: #ffbf73;
+  --text: #83452b;
+}
+#sleep-area {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+#sleep-hint {
+  position: absolute;
+  pointer-events: none;
+  white-space: nowrap;
+  top: calc(var(--dock-top) - max(38px, 5.5dvh));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 850;
+  color: #67457c;
+  font-size: clamp(13px, 2dvh, 19px);
+  padding: 0.44em 1em;
+  border-radius: 60px;
+  background: #fffaf5ec;
+  box-shadow: 0 3px #64457932;
+}
+#locations {
+  padding: 20px 22px 24px;
+  width: min(94vw, 640px);
+}
+#locations h2 {
+  font-size: 23px;
+  margin: 0 0 17px;
+}
+#destinations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+#destinations button {
+  position: relative;
+  border-radius: 19px;
+  background: #f3e9dd;
+  overflow: hidden;
+  border: 3px solid transparent;
+  box-shadow: 0 3px #dbc5b0;
+  font-size: 16px;
+  font-weight: 900;
+}
+#destinations canvas {
+  position: static;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  border-radius: 15px;
+}
+#destinations span {
+  padding: 5px 0 4px;
+}
+#destinations button:hover {
+  transform: translateY(-2px);
+}
+#destinations button[aria-pressed="true"] {
+  border-color: #9476db;
+  color: #5b3f8f;
+  background: #e9dcff;
+  box-shadow: 0 3px #705699;
+}
+#destinations [aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #8764ca;
+  color: white;
+  width: 25px;
+  line-height: 25px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+}
+@media (max-width: 700px) {
+  #dock:not(.playing, .feeding, .washing, .dressing, .sleeping) {
+    --size: min(12vw, 10dvh);
+    gap: min(1vw, 6px);
+    padding: 1.35vw;
+  }
+  #dock:not(.playing, .feeding, .washing, .dressing, .sleeping)
+    :is(#playground, #feed, #bath, #suit, #sleep) {
+    flex-direction: column;
+    gap: 0;
+    width: min(17.85vw, 111px);
+    height: clamp(61px, 10dvh, 94px);
+    font-size: clamp(9.6px, 2.83vw, 15px);
+    padding-bottom: 6px;
+    letter-spacing: -0.036em;
+  }
+  #dock:not(.playing, .feeding, .washing, .dressing, .sleeping)
+    :is(#playground, #feed, #bath, #suit, #sleep)
+    > svg:first-child {
+    width: 80%;
+    height: 69%;
+  }
+  #dock:not(.playing, .feeding, .washing, .dressing, .sleeping) .arrow {
+    display: none;
+  }
+}
+@media (max-width: 530px) {
+  #destinations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #locations {
+    padding: 17px 15px 18px;
+  }
+  #destinations button {
+    font-size: 14px;
+  }
+  header nav {
+    gap: min(1.58vw, 8px);
+  }
+  nav .round {
+    width: min(10.9vw, 44px);
+  }
+  header .logo {
+    width: min(32vw, 130px);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #dock:not(.playing, .feeding, .washing, .dressing, .sleeping) {
+    --size: min(7.23vw, 13.5dvh);
+    padding: 5px;
+  }
+  #dock.sleeping {
+    --size: min(15.4dvh, 82px);
+  }
+  #sleep-hint {
+    top: calc(var(--dock-top) - 22px);
+    font-size: 12px;
+  }
+  #destinations canvas {
+    max-height: 20dvh;
+    object-fit: cover;
+  }
+  #locations {
+    padding: 10px 22px 14px;
+  }
+  #locations h2 {
+    margin-bottom: 6px;
+  }
+  #destinations {
+    gap: 8px;
+  }
+  #destinations span {
+    padding: 2px;
+    font-size: 13px;
+  }
+}

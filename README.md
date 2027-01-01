@@ -1,10 +1,10 @@
-# Usagi Studio v9
+# Usagi Studio v11
 
 Usagi 3D có viền mực nâu, màu kem và bóng đổ theo mảng. Bé giữ nét miệng ω khi hát, có đuôi tròn trắng sau lưng và có thể thay mười bộ đồ. Giọng của bé lấy từ bốn bản MP3 trong thư mục `assets/audio/`. Mọi tài nguyên dùng lúc chơi đều đi kèm dự án.
 
 ## Mở và phát triển
 
-- **Chơi ngay** bằng cách mở `dist/Usagi-Studio-v9.html` trong Chrome hoặc Edge có WebGL 2. Tệp này chứa toàn bộ mô hình, âm thanh, mã và phông chữ.
+- **Chơi ngay** bằng cách mở `dist/Usagi-Studio-v11.html` trong Chrome hoặc Edge có WebGL 2. Tệp này chứa toàn bộ mô hình, âm thanh, mã và phông chữ.
 - **Sửa mã** bằng cách mở thư mục gốc trong VS Code. Chạy `npm run dev` với Node.js 20 trở lên, sau đó vào địa chỉ mà cửa sổ lệnh hiển thị. Mặc định là [localhost](http://127.0.0.1:5173/). Lưu thay đổi và tải lại trang. Máy chủ này dùng các tệp riêng trong `src/` và `assets/`.
 - **Đóng gói lại** bằng các lệnh bên dưới trong thư mục chứa `package.json`. Lệnh đầu cần mạng để cài công cụ theo phiên bản đã khóa. Mỗi lần sửa sau đó chỉ cần kiểm tra rồi build lại. Khi cập nhật tệp HTML độc lập, hãy sửa mã nguồn trước vì bản trong `dist/` được ghi lại mỗi lần build.
 
@@ -14,11 +14,67 @@ npm test
 npm run build
 ```
 
+## Đi ngủ
+
+Mở **Đi ngủ** bằng nút trăng khuyết. Usagi tạm cất trang phục, thu đạo cụ, ngừng hát và nằm trên nệm. Ba dáng được phỏng theo video ngủ bạn gửi. Phần này nằm riêng ngoài Playground.
+
+- **Đổi dáng** chuyển lần lượt giữa nằm nghiêng, nằm ngửa rồi ngủ đứng. Ở dáng nằm ngửa, gỡ chăn để thấy bàn chân và đuôi tròn.
+- **Gỡ chăn** hoặc **Đắp chăn** thay đổi lớp chăn sao. **Bật đèn** và **Tắt đèn** đổi ánh sáng tại chỗ.
+- Chạm bong bóng trên mũi để nghe tiếng bụp và xem sao bắn ra. Xoa đầu bé để bé cười trong lúc ngủ. Chạm máy ảnh để lưu ảnh gồm cả nền và chăn gối.
+- **Dậy thôi** hoặc phím Esc gọi bé dậy, mặc lại đồ và về cảnh chơi. Phím Esc đóng hộp thoại trước khi đánh thức bé.
+- Bật **Giảm chuyển động** trong phần trợ giúp để đổi dáng ngay, giữ yên tai, bong bóng và tắt hạt sáng.
+
+### Điều chỉnh giấc ngủ
+
+- [Nhịp thở và tư thế](src/character/sleep.js) quản lý nhịp phồng xẹp, chuyển góc nghiêng, thời gian vươn vai và giới hạn chiều rộng của nệm.
+- [Mắt và chuyển động](src/character/sleep-pose.js) điều khiển mí mắt và khớp trên mô hình. [Chăn gối](src/scene/bedding.js) tạo hình khối theo hai hướng đắp. [Bong bóng](src/scene/dream.js) dùng điểm neo trên mặt sau mỗi lần đổi tư thế để tính vùng chạm.
+- [Điều khiển](src/ui/bedtime.js) xử lý chạm, vuốt, Esc, bật đèn và chuyển dáng. [Thanh công cụ](styles/sleep.css) thích ứng theo chiều rộng và chiều cao màn hình.
+
+## Đổi cảnh
+
+Bấm nút ngọn núi cạnh nút âm lượng. Chọn ảnh để áp dụng ngay. Hai giá trị `scene` và `sleepScene` trong `usagi.settings.v2` được lưu riêng trên trình duyệt nếu trình duyệt cho phép. Lần đầu, cảnh chơi là Đồng hoa và nơi ngủ là Phòng trăng. Khi tắm, nền phòng tắm tự thay thế cảnh đang dùng. Mọi ảnh nền đều được nhúng vào HTML khi build.
+
+| Cảnh | Cách dựng |
+| --- | --- |
+| Đồng hoa | Giữ đồng cỏ, sao và tim từ v10. |
+| Bờ hồ | Ghép nền hồ cỏ và bầu trời của trang phim. |
+| Vịnh biển | Ghép bờ vịnh và lá cọ với bãi cát, sóng, sao biển và ánh nước. |
+| Đảo trên mây | Đặt lớp mây trước toàn cảnh hòn đảo. |
+| Đồi anh đào | Vẽ thêm tán anh đào, cánh hoa rơi trên nền hồ. |
+| Phòng trăng | Vẽ cửa sổ, đèn dây, tủ sách và thảm riêng cho Usagi Studio. |
+
+Danh sách tên và tệp WebP nằm ở [cấu hình nền](src/config/scenery.js). [Bộ chọn](src/ui/scenery.js) dùng chung [hàm vẽ nền](src/scene/scenery.js) với bản xem trước. [Phòng trăng](src/scene/bedroom.js) có bảng màu sáng và tối. [Hạt sáng](src/scene/air.js) dùng một lưới chung cho cánh hoa, đom đóm và phản chiếu trên biển. Khi thêm nền mới, đặt tệp WebP trong `assets/scenery/`, cập nhật `pictures`, `scenes` và nhánh vẽ nền. Chạy `npm test` và `npm run build` lại.
+
 ## Playground
 
-Thanh dưới có **Playground**, **Cho ăn** và **Tủ đồ**. Mở Playground để chọn **Đứng**, **Vẫy tay** hoặc **Nhảy**. Nút **Hát** bắt đầu một lượt hát và nhảy, rồi chuyển thành **Dừng**. Thu gọn bằng mũi tên trái hoặc Escape. Trang phục, góc nhìn và dáng đã chọn vẫn được giữ. Sau điệu nhảy, bé trở lại dáng đã chọn.
+Thanh dưới có **Playground**, **Cho ăn**, **Tắm rửa** và **Tủ đồ**. Mở Playground để chọn **Đứng**, **Vẫy tay** hoặc **Nhảy**. Nút **Hát** bắt đầu một lượt hát và nhảy, rồi chuyển thành **Dừng**. Thu gọn bằng mũi tên trái hoặc Escape. Trang phục, góc nhìn và dáng đã chọn vẫn được giữ. Sau điệu nhảy, bé trở lại dáng đã chọn.
 
 Điệu **Lắc lư** của v3 là mặc định. Bé nghiêng qua lại, nhấc từng chân và vẫy tay. Vào **? → Khi hát** để chọn **Bật nhảy** nếu thích các bước nhảy rộng của v4. Lựa chọn áp dụng khi chạm bụng, nhấn H, bấm Hát và khi bé tự hát. Trình duyệt lưu lựa chọn nếu cho phép dùng bộ nhớ cục bộ.
+
+## Tắm rửa
+
+1. Chọn **Tắm rửa**. Bé tự cất trang phục và đạo cụ rồi bước vào bồn.
+2. Giữ và kéo **Xà phòng** qua bụng, đầu, tai và hai bên má. Di chuyển qua lại để tạo bọt. Bé nhắm mắt, cười và lắc tai khi thấy nhột.
+3. Khi **Tạo bọt** đạt 100%, kéo **Vòi sen** qua các vùng còn bọt. Đầu tia nước hướng về ngón tay hoặc con trỏ chuột. Có thể nhấc tay rồi xả tiếp. Nếu xả hết trước khi đủ bọt, dùng xà phòng để bắt đầu lại.
+4. Khi hết bọt, Usagi rũ nước, bật lên và đội khăn bông. Chọn xà phòng để tắm lại hoặc mũi tên để về sân chơi. Trang phục, đạo cụ và dáng cũ được khôi phục. Lượt tắm dở kết thúc khi bạn rời phòng.
+
+Bạn cũng có thể chạm vào dụng cụ rồi vuốt trực tiếp trên người bé. Dùng bàn phím, nhấn Tab để chọn dụng cụ rồi Enter hoặc phím cách để bé tự chà hoặc xả một lượt. Escape dừng thao tác đang làm. Nhấn Escape khi đã buông dụng cụ để rời phòng tắm. Nút loa điều khiển cả tiếng chà, nước và giọng bé. **Giảm chuyển động** giữ biểu cảm, hạn chế rung và nước bắn.
+
+### Chỉnh phòng tắm
+
+| Thành phần | Nơi chỉnh |
+| --- | --- |
+| Vùng tạo bọt, độ rộng nét chà, ngưỡng đủ bọt và đường đi bằng phím | [bath.js](src/config/bath.js) |
+| Tích bọt theo quãng đường chà, xả từng vùng và trạng thái hoàn tất | [bath.js](src/character/bath.js) |
+| Nhắm mắt, nét mặt khi xả, nghiêng đầu, nhịp tai và động tác rũ nước | [bath-pose.js](src/character/bath-pose.js) |
+| Chuột, cảm ứng, bàn phím và hủy kéo | [bathing.js](src/input/bathing.js) |
+| Khay tắm, lời nhắc, mức bọt, biểu tượng và màu sắc | [bathing.js](src/ui/bathing.js), [bath-art.js](src/ui/bath-art.js), [bath.css](styles/bath.css) |
+| Gạch, cửa sổ, kệ và khăn treo | [bathroom.js](src/scene/bathroom.js) |
+| Bồn tắm và vịt cao su, bọt, giọt nước, khăn trên đầu | [bathtub.js](src/scene/bathtub.js), [foam.js](src/scene/foam.js), [bath-towel.js](src/scene/bath-towel.js) |
+| Tiếng chà và tia nước tạo bằng Web Audio | [bath.js](src/audio/bath.js) |
+| Kiểm tra chuyển động, thoát và tắm lại | [bath.test.mjs](tests/bath.test.mjs) |
+
+Tọa độ vùng chà tính theo đơn vị của cảnh, gốc ở giữa hai chân. Khi thêm vùng mới vào `patches`, kiểm tra lại đường đi `pathForKeys` và số chỗ của hai nhóm `EDGE` và `FOAM`. Mỗi vùng cần bốn chỗ cho mỗi nhóm. Bọt trên tai lấy vị trí từ khớp tai trong từng khung hình. Lưới tay và hoạt động ăn vẫn do mô-đun cho ăn quản lý.
 
 ## Tủ đồ
 
@@ -171,9 +227,16 @@ vui: { file: "vui.mp3", start: 0, gain: 0.7 },
 
 ## Kiểm tra sau khi sửa
 
-Chạy `npm test` để kiểm tra lưới, đuôi, miệng, các tệp tiếng, bộ đếm chờ, chuyển động phản ứng, cả hai ngăn tủ và các trạng thái của đạo cụ. Hãy thử cả bản phát triển lẫn HTML độc lập trên Chrome. Kiểm tra mở và gập Playground, vuốt trán, nhấn H khi nhìn từ sau, kéo má khi mặc đồ, chạm bụng rồi chuyển dáng, tắt loa giữa bài hát, ẩn tab và chụp PNG. Thử thả hụt, kéo trên điện thoại, chọn món bằng phím cách, đổi khay, đóng khi đang nhai và kiểm tra dáng cũ. Khi thử chế độ chờ, chọn Đứng và không chạm cho tới khi bé hát.
+Thử vào Đi ngủ khi bé đang mặc áo mưa, đổi ba dáng, chạm bong bóng, chụp ảnh và đánh thức bé. Kiểm tra bé mặc lại áo mưa. Đổi nền ở cả hai chế độ rồi tải lại trang và kiểm tra hai lựa chọn được giữ riêng.
+
+Chạy `npm test` để kiểm tra nhịp thở, ba dáng ngủ, tệp nền, lưới, đuôi, miệng, các tệp tiếng, bộ đếm chờ, chuyển động phản ứng, cả hai ngăn tủ và các trạng thái của đạo cụ. Hãy thử cả bản phát triển lẫn HTML độc lập trên Chrome. Kiểm tra mở và gập Playground, vuốt trán, nhấn H khi nhìn từ sau, kéo má khi mặc đồ, chạm bụng rồi chuyển dáng, tắt loa giữa bài hát, ẩn tab và chụp PNG. Thử tắm bằng một ngón tay, xả ngắt quãng và đóng phòng khi đang tắm. Thử thả hụt, kéo trên điện thoại, chọn món bằng phím cách, đổi khay, đóng khi đang nhai và kiểm tra dáng cũ. Khi thử chế độ chờ, chọn Đứng và không chạm cho tới khi bé hát.
 
 ## Nguồn tài nguyên
+
+Năm ảnh nền trong `assets/scenery/` lấy từ [trang phim Chiikawa của Toho](https://chiikawa.toho-movie.jp/). © ナガノ / 2026「映画ちいかわ」製作委員会. Các ảnh nền có nguồn riêng với mô hình. Đây là tài nguyên trên trang quảng bá phim. Các lớp tiền cảnh, hiệu ứng và bố cục trong trò chơi do Usagi Studio dựng thêm.
+
+- [Cỏ và hồ](https://chiikawa.toho-movie.jp/himitsu/img/bg_grassland.webp) và [toàn cảnh đảo](https://chiikawa.toho-movie.jp/himitsu/img/bg_island.webp) trong [chuyên mục về phim](https://chiikawa.toho-movie.jp/himitsu/).
+- [Bờ vịnh](https://chiikawa.toho-movie.jp/assets/img2/spitem/bg_pc.webp), [lá cọ](https://chiikawa.toho-movie.jp/atm/img/bg_palm.webp) và [bầu trời](https://chiikawa.toho-movie.jp/assets/img/bg_sky.webp).
 
 Mô hình [Usagi của leehwaishing](https://sketchfab.com/3d-models/usagi-edeb7465e9894aa7b0d205216ffde45d) mang giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Phiên bản này kế thừa và chỉnh tỉ lệ các chi, dựng lại thân, đuôi, khuôn mặt, trang phục, nét mực và chuyển động. Bốn MP3 do người dùng cung cấp. [Three.js](licenses/Three-License.txt) và [Nunito](licenses/Nunito-License.txt) có giấy phép riêng đi kèm. `vendor/three.js` là gói đã rút gọn của Three.js r184 và các tiện ích cần dùng.
 

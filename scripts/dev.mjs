@@ -9,6 +9,7 @@ const mime = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
   ".glb": "model/gltf-binary",
   ".woff2": "font/woff2",
   ".mp3": "audio/mpeg",

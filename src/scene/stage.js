@@ -1,9 +1,11 @@
+import { air } from "./air.js";
+import { bathroom } from "./bathroom.js";
 import {
   WebGLRenderer,
   Scene,
   OrthographicCamera,
 } from "../../vendor/three.js";
-import { meadow } from "./meadow.js";
+import { scenery } from "./scenery.js";
 import { environment } from "./environment.js";
 import { effects } from "./effects.js";
 export function createStage(canvas, dock) {
@@ -18,6 +20,7 @@ export function createStage(canvas, dock) {
     camera = new OrthographicCamera(-2, 2, 2, -2, 0.1, 24);
   camera.position.z = 6;
   camera.updateMatrixWorld(true);
+  const motes = air(scene);
   const room = environment(scene),
     fx = effects(renderer, scene, camera);
   const view = {
@@ -29,6 +32,10 @@ export function createStage(canvas, dock) {
     floor: 0,
     jumpHeight: 0,
   };
+  let bathing = false,
+    key = "meadow",
+    dark = false,
+    sleeping = false;
   function size() {
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
@@ -48,7 +55,17 @@ export function createStage(canvas, dock) {
       : portrait
         ? Math.max(98, H * 0.147)
         : H * 0.103;
-    const space = small ? H * 0.05 : Math.max(55, H * 0.089);
+    const space = sleeping
+      ? small
+        ? 43
+        : Math.max(68, H * 0.105)
+      : bathing
+        ? small
+          ? 44
+          : Math.max(66, H * 0.102)
+        : small
+          ? H * 0.05
+          : Math.max(55, H * 0.089);
     const room = dockY - space - headroom;
     const U = Math.max(1, Math.min(room / 2.192, W / (portrait ? 2.12 : 2.75)));
     const F = Math.min(
@@ -71,7 +88,9 @@ export function createStage(canvas, dock) {
     document.body.style.setProperty("--dock-top", dockY + "px");
     document.body.style.setProperty("--u", U + "px");
     scene.background?.dispose();
-    scene.background = meadow(W, H, F, U, dpr);
+    scene.background = bathing
+      ? bathroom(W, H, F, U, dpr)
+      : scenery(key, dark, W, H, F, U, dpr);
     fx.resize();
   }
   let resizeTimer;
@@ -89,8 +108,34 @@ export function createStage(canvas, dock) {
     camera,
     view,
     fx,
+    location(name, dim, sleep) {
+      key = name;
+      dark = dim;
+      sleeping = sleep;
+      size();
+    },
+    bath(on) {
+      bathing = on;
+      size();
+    },
     draw(dt, time, lift, reduced, travel) {
-      room(time, lift, view.width / view.unit, reduced, travel);
+      room(
+        time,
+        lift,
+        view.width / view.unit,
+        reduced,
+        travel,
+        bathing || sleeping,
+        key === "meadow",
+      );
+      motes(
+        key,
+        dark,
+        !bathing && !reduced,
+        view,
+
+        time,
+      );
       fx.update(dt);
       fx.draw();
     },
@@ -102,6 +147,7 @@ export function createStage(canvas, dock) {
       fx.dispose();
       scene.traverse((o) => {
         o.geometry?.dispose();
+        o.material?.map?.dispose();
         o.material?.dispose();
       });
       renderer.dispose();
